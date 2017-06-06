@@ -1,0 +1,694 @@
+From 348c83bc7917eb3fc5195609444847deab4009ae Mon Sep 17 00:00:00 2001
+From: Marcus Sundberg <marcus@marcussundberg.com>
+Date: Mon, 22 May 2017 21:10:05 +0200
+Subject: [PATCH] obj-aout.c: Support 32 bit target on 64 bit host.
+
+Backported from binutils 2.14.
+---
+ gas/config/aout_gnu.h | 18 +++++++++--------
+ gas/config/obj-aout.c | 56 ++++++++++++++++++++++++++++++---------------------
+ gas/write.c           |  4 ++--
+ 3 files changed, 45 insertions(+), 33 deletions(-)
+
+diff --git a/gas/config/aout_gnu.h b/gas/config/aout_gnu.h
+index badf9cb..9748eda 100644
+--- a/gas/config/aout_gnu.h
++++ b/gas/config/aout_gnu.h
+@@ -72,20 +72,22 @@ enum reloc_type
+    "struct exec".  Don't assume that on this machine, the "struct exec"
+    will lay out the same sizes or alignments.  */
+ 
++#define BYTES_IN_WORD 4
++
+ struct exec_bytes
+   {
+     unsigned char a_info[4];
+-    unsigned char a_text[4];
+-    unsigned char a_data[4];
+-    unsigned char a_bss[4];
+-    unsigned char a_syms[4];
+-    unsigned char a_entry[4];
+-    unsigned char a_trsize[4];
+-    unsigned char a_drsize[4];
++    unsigned char a_text[BYTES_IN_WORD];
++    unsigned char a_data[BYTES_IN_WORD];
++    unsigned char a_bss[BYTES_IN_WORD];
++    unsigned char a_syms[BYTES_IN_WORD];
++    unsigned char a_entry[BYTES_IN_WORD];
++    unsigned char a_trsize[BYTES_IN_WORD];
++    unsigned char a_drsize[BYTES_IN_WORD];
+   };
+ 
+ /* How big the "struct exec" is on disk */
+-#define	EXEC_BYTES_SIZE	(8 * 4)
++#define	EXEC_BYTES_SIZE	(4 + BYTES_IN_WORD * 7)
+ 
+ /* This is the layout in memory of a "struct exec" while we process it.  */
+ 
+diff --git a/gas/config/obj-aout.c b/gas/config/obj-aout.c
+index 7dc8946..470d10b 100644
+--- a/gas/config/obj-aout.c
++++ b/gas/config/obj-aout.c
+@@ -268,22 +268,21 @@ obj_header_append (where, headers)
+   tc_headers_hook (headers);
+ 
+ #ifdef CROSS_COMPILE
+-  md_number_to_chars (*where, headers->header.a_info, sizeof (headers->header.a_info));
+-  *where += sizeof (headers->header.a_info);
+-  md_number_to_chars (*where, headers->header.a_text, sizeof (headers->header.a_text));
+-  *where += sizeof (headers->header.a_text);
+-  md_number_to_chars (*where, headers->header.a_data, sizeof (headers->header.a_data));
+-  *where += sizeof (headers->header.a_data);
+-  md_number_to_chars (*where, headers->header.a_bss, sizeof (headers->header.a_bss));
+-  *where += sizeof (headers->header.a_bss);
+-  md_number_to_chars (*where, headers->header.a_syms, sizeof (headers->header.a_syms));
+-  *where += sizeof (headers->header.a_syms);
+-  md_number_to_chars (*where, headers->header.a_entry, sizeof (headers->header.a_entry));
+-  *where += sizeof (headers->header.a_entry);
+-  md_number_to_chars (*where, headers->header.a_trsize, sizeof (headers->header.a_trsize));
+-  *where += sizeof (headers->header.a_trsize);
+-  md_number_to_chars (*where, headers->header.a_drsize, sizeof (headers->header.a_drsize));
+-  *where += sizeof (headers->header.a_drsize);
++  if (1)
++    {
++      struct exec_bytes *const e_b = (void *) *where;
++
++      md_number_to_chars ((char *) e_b->a_info, headers->header.a_info, sizeof (e_b->a_info));
++      md_number_to_chars ((char *) e_b->a_text, headers->header.a_text, sizeof (e_b->a_text));
++      md_number_to_chars ((char *) e_b->a_data, headers->header.a_data, sizeof (e_b->a_data));
++      md_number_to_chars ((char *) e_b->a_bss, headers->header.a_bss, sizeof (e_b->a_bss));
++      md_number_to_chars ((char *) e_b->a_syms, headers->header.a_syms, sizeof (e_b->a_syms));
++      md_number_to_chars ((char *) e_b->a_entry, headers->header.a_entry, sizeof (e_b->a_entry));
++      md_number_to_chars ((char *) e_b->a_trsize, headers->header.a_trsize, sizeof (e_b->a_trsize));
++      md_number_to_chars ((char *) e_b->a_drsize, headers->header.a_drsize, sizeof (e_b->a_drsize));
++
++      *where += sizeof (*e_b);
++    }
+ 
+ #else /* CROSS_COMPILE */
+ 
+@@ -298,11 +297,22 @@ obj_symbol_to_chars (where, symbolP)
+      char **where;
+      symbolS *symbolP;
+ {
+-  md_number_to_chars ((char *) &(S_GET_OFFSET (symbolP)), S_GET_OFFSET (symbolP), sizeof (S_GET_OFFSET (symbolP)));
+-  md_number_to_chars ((char *) &(S_GET_DESC (symbolP)), S_GET_DESC (symbolP), sizeof (S_GET_DESC (symbolP)));
+-  md_number_to_chars ((char *) &(symbolP->sy_symbol.n_value), S_GET_VALUE (symbolP), sizeof (symbolP->sy_symbol.n_value));
+-
+-  append (where, (char *) &symbolP->sy_symbol, sizeof (obj_symbol_type));
++  struct /* nlist_bytes */
++    {
++      unsigned char n_strx[BYTES_IN_WORD];
++      unsigned char n_type;
++      unsigned char n_other;
++      unsigned char n_desc[2];
++      unsigned char n_value[BYTES_IN_WORD];
++    } *const sy_nlist = (void *) *where;
++
++  md_number_to_chars ((char *) sy_nlist->n_strx, S_GET_OFFSET (symbolP), sizeof (sy_nlist->n_strx));
++  sy_nlist->n_type = symbolP->sy_symbol.n_type;
++  sy_nlist->n_other = symbolP->sy_symbol.n_other;
++  md_number_to_chars ((char *) sy_nlist->n_desc, S_GET_DESC (symbolP), sizeof (sy_nlist->n_desc));
++  md_number_to_chars ((char *) sy_nlist->n_value, S_GET_VALUE (symbolP), sizeof (sy_nlist->n_value));
++
++  *where += sizeof (*sy_nlist);
+ }
+ 
+ void
+@@ -540,8 +550,8 @@ obj_emit_strings (where)
+ 
+ #ifdef CROSS_COMPILE
+   /* Gotta do md_ byte-ordering stuff for string_byte_count first - KWK */
+-  md_number_to_chars (*where, string_byte_count, sizeof (string_byte_count));
+-  *where += sizeof (string_byte_count);
++  md_number_to_chars (*where, string_byte_count, BYTES_IN_WORD);
++  *where += BYTES_IN_WORD;
+ #else /* CROSS_COMPILE */
+   append (where, (char *) &string_byte_count, (unsigned long) sizeof (string_byte_count));
+ #endif /* CROSS_COMPILE */
+diff --git a/gas/write.c b/gas/write.c
+index 9f10fd8..3af2cf4 100644
+--- a/gas/write.c
++++ b/gas/write.c
+@@ -1474,11 +1474,11 @@ write_object_file ()
+    *
+    */
+   know (zero_address_frag.fr_address == 0);
+-  string_byte_count = sizeof (string_byte_count);
++  string_byte_count = BYTES_IN_WORD;
+ 
+   obj_crawl_symbol_chain (&headers);
+ 
+-  if (string_byte_count == sizeof (string_byte_count))
++  if (string_byte_count == BYTES_IN_WORD)
+     string_byte_count = 0;
+ 
+   H_SET_STRING_SIZE (&headers, string_byte_count);
+-- 
+1.8.3.1
+
+
+From 0a062a85b299d73c420b690ff001902ed8fbd246 Mon Sep 17 00:00:00 2001
+From: Marcus Sundberg <marcus@marcussundberg.com>
+Date: Mon, 22 May 2017 22:00:33 +0200
+Subject: [PATCH] Support 32 bit amiga target on 64 bit host.
+
+Avoid using long in libamiga.h and amigaos.c. Instead define ALONG and
+AULONG types which are always 32 bits.
+---
+ bfd/amigaos.c  | 154 ++++++++++++++++++++++++++++-----------------------------
+ bfd/libamiga.h |  36 ++++++++------
+ 2 files changed, 97 insertions(+), 93 deletions(-)
+
+diff --git a/bfd/amigaos.c b/bfd/amigaos.c
+index b1d5cee..9ddeab7 100644
+--- a/bfd/amigaos.c
++++ b/bfd/amigaos.c
+@@ -145,26 +145,26 @@ typedef struct amiga_ardata_struct
+   /* generic stuff */
+   struct artdata generic;
+   /* amiga-specific stuff */
+-  unsigned long filesize;
++  AULONG filesize;
+   struct arch_syms *defsyms;
+-  unsigned long defsym_count;
++  AULONG defsym_count;
+ } amiga_ardata_type;
+ 
+ #define amiga_ardata(abfd) ((abfd)->tdata.amiga_ardata)
+ 
+-static long determine_datadata_relocs (bfd *, asection *);
++static ALONG determine_datadata_relocs (bfd *, asection *);
+ static boolean amiga_write_section_contents (bfd *, asection *, asection *,
+-					     unsigned long, long *);
++					     AULONG, ALONG *);
+ static boolean amiga_write_symbols (bfd *, asection *);
+ static boolean amiga_digest_file ();
+ static boolean amiga_mkobject ();
+ static boolean amiga_mkarchive ();
+-static boolean amiga_read_unit (bfd *, long);
++static boolean amiga_read_unit (bfd *, ALONG);
+ static boolean amiga_read_load (bfd *);
+-static boolean amiga_handle_cdb_hunk (bfd *, unsigned long,
+-				      unsigned long, int, long);
++static boolean amiga_handle_cdb_hunk (bfd *, AULONG,
++				      AULONG, int, ALONG);
+ static boolean amiga_handle_rest (bfd *, asection *, boolean);
+-static boolean write_name (bfd *, const char *, long);
++static boolean write_name (bfd *, const char *, ALONG);
+ 
+ reloc_howto_type howto_hunk_reloc8 = {
+   HUNK_RELOC8,			/* type */
+@@ -229,7 +229,7 @@ extern int write_debug_hunk;
+ extern int amiga_attribute;
+ 
+ static boolean
+-get_long (bfd * abfd, unsigned long *n)
++get_long (bfd * abfd, AULONG *n)
+ {
+   if (bfd_read ((PTR) n, 1, sizeof (*n), abfd) != sizeof (*n))
+     return false;
+@@ -238,18 +238,18 @@ get_long (bfd * abfd, unsigned long *n)
+ }
+ 
+ static boolean
+-skip_longs (bfd * abfd, unsigned long n)
++skip_longs (bfd * abfd, AULONG n)
+ {
+-  return bfd_seek (abfd, n * sizeof(unsigned long), SEEK_CUR) == 0;
++  return bfd_seek (abfd, n * sizeof(AULONG), SEEK_CUR) == 0;
+ }
+ 
+ static boolean
+-get_longs (bfd * abfd, unsigned long *buf, long nb)
++get_longs (bfd * abfd, AULONG *buf, long nb)
+ {
+   int i;
+ 
+-  if (bfd_read ((PTR) buf, nb, sizeof (unsigned long), abfd) !=
+-      sizeof (unsigned long) * nb)
++  if (bfd_read ((PTR) buf, nb, sizeof (*buf), abfd) !=
++      sizeof (*buf) * nb)
+     return false;
+ 
+   for (i = 0; i < nb; i++)
+@@ -261,7 +261,7 @@ get_longs (bfd * abfd, unsigned long *buf, long nb)
+ static const struct bfd_target *
+ amiga_object_p (bfd * abfd)
+ {
+-  unsigned long buf[2];
++  AULONG buf[2];
+ 
+   /* An Amiga object file must be at least 8 bytes long.  */
+   if (!get_longs (abfd, buf, 2))
+@@ -424,13 +424,13 @@ amiga_make_unique_section (bfd * abfd, CONST char *name)
+ #define CARSYM_BLOCK 200
+ 
+ static boolean
+-parse_archive_units (bfd * abfd, int *n_units, long filesize,
++parse_archive_units (bfd * abfd, int *n_units, ALONG filesize,
+ 		     struct arch_syms **syms, symindex * symcount)
+ {
+-  unsigned long hunk_type, no, hunk, len, n;
+-  long section_idx = -1;
++  AULONG hunk_type, no, hunk, len, n;
++  ALONG section_idx = -1;
+   symindex defsymcount = 0;
+-  unsigned long unit_offset, defsym_pos = 0;
++  AULONG unit_offset, defsym_pos = 0;
+   struct arch_syms *nsyms, *syms_tail = NULL;
+ 
+   *n_units = 0;
+@@ -503,7 +503,7 @@ parse_archive_units (bfd * abfd, int *n_units, long filesize,
+ 	    return false;
+ 	  while (n != 0)
+ 	    {
+-	      unsigned long type;
++	      AULONG type;
+ 
+ 	      len = n & 0xffffff;
+ 	      type = (n >> 24) & 0xff;
+@@ -602,7 +602,7 @@ parse_archive_units (bfd * abfd, int *n_units, long filesize,
+ static boolean
+ amiga_digest_file (bfd * abfd)
+ {
+-  unsigned long hunk_type;
++  AULONG hunk_type;
+   struct stat stat_buffer;
+ 
+   if (!get_long(abfd, &hunk_type))
+@@ -644,10 +644,10 @@ amiga_digest_file (bfd * abfd)
+ /* Read in Unit file */
+ /* file pointer is located after the HUNK_UNIT LW */
+ static boolean
+-amiga_read_unit (bfd * abfd, long size)
++amiga_read_unit (bfd * abfd, ALONG size)
+ {
+-  unsigned long hunk_type, hunk_number = 0;
+-  unsigned long sz;
++  AULONG hunk_type, hunk_number = 0;
++  AULONG sz;
+ 
+   /* read LW length of unit's name */
+   if (!get_long(abfd, &sz))
+@@ -706,12 +706,12 @@ static boolean
+ amiga_read_load (bfd * abfd)
+ {
+   amiga_data_type *amiga_data = AMIGA_DATA (abfd);
+-  unsigned long *hunk_attributes, *hunk_sizes;
++  AULONG *hunk_attributes, *hunk_sizes;
+   unsigned int hunk_number = 0;
+-  unsigned long hunk_type;
+-  unsigned long max_hunk_number;
++  AULONG hunk_type;
++  AULONG max_hunk_number;
+   unsigned int i;
+-  unsigned long buf[4];
++  AULONG buf[4];
+ 
+   /* Read hunk lengths (and memory attributes...) */
+   /* Read in each hunk */
+@@ -746,8 +746,8 @@ amiga_read_load (bfd * abfd)
+       bfd_set_error (bfd_error_wrong_format);
+       return false;
+     }
+-  hunk_sizes = alloca (max_hunk_number * sizeof (unsigned long));
+-  hunk_attributes = alloca (max_hunk_number * sizeof (unsigned long));
++  hunk_sizes = alloca (max_hunk_number * sizeof (*hunk_sizes));
++  hunk_attributes = alloca (max_hunk_number * sizeof (*hunk_attributes));
+ 
+   if (hunk_sizes == NULL || hunk_attributes == NULL)
+     {
+@@ -817,17 +817,17 @@ amiga_read_load (bfd * abfd)
+ /* Handle NAME, CODE, DATA, BSS, DEBUG Hunks */
+ static boolean
+ amiga_handle_cdb_hunk (bfd * abfd,
+-		       unsigned long hunk_type,
+-		       unsigned long hunk_number,
+-		       int hunk_attribute, long hunk_size)
++		       AULONG hunk_type,
++		       AULONG hunk_number,
++		       int hunk_attribute, ALONG hunk_size)
+ /* If hunk_size==-1, then we are digesting a HUNK_UNIT */
+ {
+   amiga_data_type *amiga_data = AMIGA_DATA (abfd);
+   char *current_name = NULL;
+-  unsigned long len;
++  AULONG len;
+   asection *current_section = NULL;
+   int is_load = (hunk_size != -1);
+-  unsigned long buf[6];
++  AULONG buf[6];
+   int secflags;
+ 
+   if (hunk_type == HUNK_NAME)
+@@ -922,8 +922,8 @@ amiga_handle_cdb_hunk (bfd * abfd,
+       if (!get_long (abfd, &len))
+ 	return false;
+ 
+-      len *= sizeof (long);
+-      if (len > 5 * sizeof (long))
++      len *= sizeof (ALONG);
++      if (len > 5 * sizeof (ALONG))
+ 	{
+ 	  if (!get_longs(abfd, buf, 6))
+ 	    return false;
+@@ -939,7 +939,7 @@ amiga_handle_cdb_hunk (bfd * abfd,
+ 	      adata (abfd).sym_filepos = bfd_tell (abfd);
+ 	      adata (abfd).str_filepos = 
+                 adata (abfd).sym_filepos + amiga_data->symtab_size;
+-	      len -= 5 * sizeof (long);
++	      len -= 5 * sizeof (ALONG);
+ 	    }
+ 	}
+       if (bfd_seek (abfd, len, SEEK_CUR))
+@@ -959,9 +959,9 @@ amiga_handle_cdb_hunk (bfd * abfd,
+ static boolean
+ amiga_handle_rest (bfd * abfd, asection * current_section, boolean isload)
+ {
+-  unsigned long hunk_type, type, len, n;
+-  unsigned long tmp;
+-  unsigned long no, *countptr;
++  AULONG hunk_type, type, len, n;
++  AULONG tmp;
++  AULONG no, *countptr;
+   amiga_per_section_type *asect = amiga_per_section (current_section);
+ 
+   while (1)
+@@ -1161,26 +1161,26 @@ extern int amiga_resident;
+ 
+ /* write nb long words (possibly swapped out) to the output file */
+ static boolean
+-write_longs (unsigned long *in, long nb, bfd * abfd)
++write_longs (AULONG *in, ALONG nb, bfd * abfd)
+ {
+-  unsigned long out[10];
++  AULONG out[10];
+   int i;
+ 
+   while (nb > 0)
+     {
+       for (i = 0; i < nb && i < 10; i++)
+ 	out[i] = GL (in++);
+-      if (bfd_write ((PTR) out, sizeof (long), i, abfd) != sizeof (long) * i)
++      if (bfd_write ((PTR) out, sizeof (*out), i, abfd) != sizeof (*out) * i)
+ 	return false;
+       nb -= 10;
+     }
+   return true;
+ }
+ 
+-static long
++static ALONG
+ determine_datadata_relocs (bfd * abfd, asection * section)
+ {
+-  unsigned long relocs = 1, i;
++  AULONG relocs = 1, i;
+   struct reloc_cache_entry *r;
+   asection *insection;
+   asymbol *sym_p;
+@@ -1207,7 +1207,7 @@ determine_datadata_relocs (bfd * abfd, asection * section)
+ 
+ /* Adjust the indices map when we decide not to output the section <sec> */
+ static void
+-remove_section_index (asection * sec, long *index_map)
++remove_section_index (asection * sec, ALONG *index_map)
+ {
+   int i = sec->index;
+   sec = sec->next;
+@@ -1228,10 +1228,10 @@ amiga_write_object_contents (bfd * abfd)
+ {
+   struct amiga_data_struct *amiga_data = AMIGA_DATA (abfd);
+   sec_ptr p;
+-  unsigned long n[5];
+-  unsigned long i, bss_size = 0;
+-  unsigned long datadata_relocs;
+-  long *index_map;
++  AULONG n[5];
++  AULONG i, bss_size = 0;
++  AULONG datadata_relocs;
++  ALONG *index_map;
+   asection *data_sec;
+ 
+   /*
+@@ -1393,7 +1393,7 @@ amiga_write_object_contents (bfd * abfd)
+     {
+       /* We have to convert all the symbols in abfd to a.out style.... */
+       struct external_nlist data;
+-      int str_size, offset = 4;
++      ALONG str_size, offset = 4;
+       int symbols = 0;
+       asymbol *sym;
+       asection *s;
+@@ -1482,14 +1482,14 @@ amiga_write_object_contents (bfd * abfd)
+ 		  PUT_WORD (abfd, offset, &(data.e_strx[0]));	/* Store index */
+ 		  offset += strlen (sym->name) + 1;
+ 		  if (bfd_write
+-		      ((unsigned long *) &data, sizeof (long), 3,
+-		       abfd) != sizeof (long) * 3)
++		      ((AULONG *) &data, sizeof (AULONG), 3,
++		       abfd) != sizeof (AULONG) * 3)
+ 		    return false;
+ 		}
+ 	    }
+ 
+ 	  /* Write out strings */
+-	  if (!write_longs ((unsigned long *) &str_size, 1, abfd))
++	  if (!write_longs (&str_size, 1, abfd))
+ 	    return false;
+ 
+ 	  for (i = 0; i < abfd->symcount; i++)
+@@ -1532,12 +1532,12 @@ amiga_write_object_contents (bfd * abfd)
+  * ORed with <value>
+  */
+ static boolean
+-write_name (bfd * abfd, const char *name, long value)
++write_name (bfd * abfd, const char *name, ALONG value)
+ {
+-  long i, j;
++  ALONG i, j;
+   struct name
+   {
+-    long len;
++    ALONG len;
+     char buf[MAX_NAME_SIZE + 3];
+   } n;
+ 
+@@ -1552,8 +1552,8 @@ write_name (bfd * abfd, const char *name, long value)
+       n.buf[j] = n.buf[j + 1] = n.buf[j + 2] = '\0';
+       j += (4 - (j & 3)) & 3;
+     }
+-  return (bfd_write ((PTR) & n, 1, sizeof (long) + j, abfd) ==
+-	  sizeof (long) + j);
++  return (bfd_write ((PTR) & n, 1, sizeof (AULONG) + j, abfd) ==
++	  sizeof (AULONG) + j);
+ }
+ 
+ static boolean
+@@ -1654,7 +1654,7 @@ determine_type (struct reloc_cache_entry *r)
+ 
+ #define MAX_RELOC_OUT 3
+ 
+-static unsigned long reloc_types[] = {
++static AULONG reloc_types[] = {
+   HUNK_RELOC32, HUNK_RELOC16, HUNK_RELOC8
+     /* these reloc types are not supported at the moment */
+ #if 0
+@@ -1662,29 +1662,29 @@ static unsigned long reloc_types[] = {
+ #endif
+ };
+ 
+-#define NB_RELOC_TYPES (long)(sizeof(reloc_types) / sizeof(reloc_types[0]))
++#define NB_RELOC_TYPES (AULONG)(sizeof(reloc_types) / sizeof(reloc_types[0]))
+ 
+ /* Write out section contents, including relocs */
+ static boolean
+ amiga_write_section_contents (bfd * abfd,
+ 			      asection * section,
+ 			      asection * data_sec,
+-			      unsigned long datadata_relocs,
+-                              long *index_map)
++			      AULONG datadata_relocs,
++                              ALONG *index_map)
+ {
+   static const char zero[3] = { 0, 0, 0 };
+-  unsigned long n[2];
++  AULONG n[2];
+   int j, type, size;
+   unsigned int i, k, pad;
+   struct reloc_cache_entry *r;
+   asection *osection, *sec, *insection;
+   asymbol *sym_p;
+-  int reloc_count = 0;
++  ALONG reloc_count = 0;
+   unsigned long disksize;
+   int max_hunk = -1;
+   char *c_p;
+   unsigned char *values;
+-  long *reloc_counts;
++  ALONG *reloc_counts;
+ 
+   DPRINT (5, ("Entered Write-section-conts\n"));
+ 
+@@ -1785,11 +1785,11 @@ amiga_write_section_contents (bfd * abfd,
+     BFD_ASSERT ((section->flags & SEC_IN_MEMORY) != 0);
+ 
+   reloc_counts =
+-    (long *) bfd_alloc (abfd,
+-			NB_RELOC_TYPES * (max_hunk + 1) * sizeof (long));
++    (ALONG *) bfd_alloc (abfd,
++			NB_RELOC_TYPES * (max_hunk + 1) * sizeof (*reloc_counts));
+   if (!reloc_counts)
+     return false;
+-  bzero (reloc_counts, NB_RELOC_TYPES * (max_hunk + 1) * sizeof (long));
++  bzero (reloc_counts, NB_RELOC_TYPES * (max_hunk + 1) * sizeof (*reloc_counts));
+ 
+   DPRINT (5, ("Section has %d relocs\n", section->reloc_count));
+ 
+@@ -2037,10 +2037,10 @@ amiga_write_symbols (bfd * abfd, asection * section)
+   struct reloc_cache_entry *r;
+   asection *osection;
+   asymbol *sym_p;
+-  unsigned long n[3];
++  AULONG n[3];
+   int symbol_count;
+-  unsigned long symbol_header;
+-  unsigned long type, tmp;
++  AULONG symbol_header;
++  AULONG type, tmp;
+ 
+   /* If base rel linking and section is .bss ==> exit */
+   if (amiga_base_relative && (strcmp (section->name, ".bss") == 0))
+@@ -2355,7 +2355,7 @@ amiga_slurp_symbol_table (bfd * abfd)
+   amiga_data_type *amiga_data = AMIGA_DATA (abfd);
+   asection *section;
+   amiga_symbol_type *asp = NULL;
+-  unsigned long l;
++  AULONG l;
+   unsigned long len, type;
+ 
+   if (amiga_data->symbols)
+@@ -2556,7 +2556,7 @@ static boolean
+ read_raw_relocs (bfd * abfd, sec_ptr section, unsigned long d_offset,	/* offset in the bfd */
+ 		 unsigned long count)	/* number of relocs */
+ {
+-  unsigned long type, no, offset, hunk_number, j;
++  AULONG type, no, offset, hunk_number, j;
+   int index, br;
+ 
+   if (bfd_seek (abfd, d_offset, SEEK_SET))
+@@ -2622,7 +2622,7 @@ amiga_slurp_relocs (bfd * abfd, sec_ptr section, asymbol ** symbols)
+ {
+   amiga_data_type *amiga_data = AMIGA_DATA (abfd);
+   amiga_symbol_type *asp;
+-  unsigned long type, offset, i, n;
++  AULONG type, offset, i, n;
+   int br, index;
+   amiga_per_section_type *asect = amiga_per_section (section);
+ 
+@@ -3045,7 +3045,7 @@ static PTR
+ amiga_read_ar_hdr (bfd * abfd)
+ {
+   struct areltdata *ared;
+-  unsigned long hunk_type, len, start_pos;
++  AULONG hunk_type, len, start_pos;
+ 
+   start_pos = bfd_tell (abfd);
+ 
+diff --git a/bfd/libamiga.h b/bfd/libamiga.h
+index 195bd96..0ced5f0 100644
+--- a/bfd/libamiga.h
++++ b/bfd/libamiga.h
+@@ -150,12 +150,16 @@ error_print (const char *fmt, ...)
+ #define DPRINTHUNKEND
+ #endif
+ 
++/* Amiga 32 bit LONG types. */
++typedef int ALONG;
++typedef unsigned int AULONG;
++
+ typedef struct amiga_reloc
+ {
+   arelent relent;
+   struct amiga_reloc *next;
+   struct amiga_symbol *symbol;
+-  long target_hunk;
++  ALONG target_hunk;
+ } amiga_reloc_type;
+ 
+ typedef struct amiga_symbol
+@@ -163,7 +167,7 @@ typedef struct amiga_symbol
+   asymbol symbol;
+ /*  struct amiga_symbol *next;*/
+   unsigned short hunk_number;
+-  long index;
++  ALONG index;
+   /* these come from a.out. Not used yet, but needed to compile */
+   short desc;
+   char other;
+@@ -173,25 +177,25 @@ typedef struct amiga_symbol
+ struct amiga_raw_symbol
+ {
+   struct amiga_raw_symbol *next;
+-  unsigned long data[1];
++  AULONG data[1];
+ };
+ 
+ typedef struct amiga_per_section
+ {
+   amiga_reloc_type *reloc_tail;	/* last reloc *//* first is in section->relocation */
+   int attribute;		/* Memory type required by this section */
+-  unsigned long disk_size;	/* Section size on disk. _raw_size may be larger than this */
++  AULONG disk_size;		/* Section size on disk. _raw_size may be larger than this */
+   int max_raw_relocs;		/* Size of array */
+-  unsigned long int num_raw_relocs8, num_raw_relocs16, num_raw_relocs32;
+-  unsigned long raw_relocs8, raw_relocs16, raw_relocs32;
++  AULONG num_raw_relocs8, num_raw_relocs16, num_raw_relocs32;
++  AULONG raw_relocs8, raw_relocs16, raw_relocs32;
+   struct amiga_raw_symbol *first;
+   struct amiga_raw_symbol *last;	/* tail */
+ 
+   /* the symbols for this section */
+   amiga_symbol_type *amiga_symbols;
+ 
+-  unsigned long hunk_ext_pos;	/* offset of hunk_ext in the bfd file */
+-  unsigned long hunk_symbol_pos;	/* offset of hunk_symbol in the bfd file */
++  AULONG hunk_ext_pos;		/* offset of hunk_ext in the bfd file */
++  AULONG hunk_symbol_pos;	/* offset of hunk_symbol in the bfd file */
+ } amiga_per_section_type;
+ #define amiga_per_section(x) ((amiga_per_section_type *)((x)->used_by_bfd))
+ 
+@@ -229,12 +233,12 @@ typedef struct amiga_data_struct
+ {
+   struct amiga_data a;
+ 
+-  unsigned long symtab_size;
+-  unsigned long stringtab_size;
++  AULONG symtab_size;
++  AULONG stringtab_size;
+ 
+-  unsigned long *first_byte;
+-  unsigned long *file_end;
+-  unsigned long *file_pointer;
++  AULONG *first_byte;
++  AULONG *file_end;
++  AULONG *file_pointer;
+   amiga_symbol_type *symbols;
+   amiga_symbol_type *symbol_tail;
+   boolean IsLoadFile;		/* If true, this is a load file (for output bfd only) */
+@@ -249,9 +253,9 @@ typedef struct amiga_data_struct
+ 
+ struct arch_syms
+ {
+-  unsigned long offset;		/* disk offset in the archive */
+-  unsigned long size;		/* size of the block of symbols */
+-  unsigned long unit_offset;	/* start of unit on disk */
++  AULONG offset;		/* disk offset in the archive */
++  AULONG size;			/* size of the block of symbols */
++  AULONG unit_offset;		/* start of unit on disk */
+   struct arch_syms *next;	/* linked list */
+ };
+ 
+-- 
+1.8.3.1
+

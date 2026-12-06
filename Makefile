@@ -26,6 +26,8 @@ SFDC_GIT = bd80d4d65fde0acf3d52cd1b0740c06306e2c219
 SFDC_URL = https://github.com/adtools/sfdc/archive/${SFDC_GIT}/sfdc-${SFDC_GIT}.tar.gz
 SFDC_SRC = SOURCES/sfdc-${SFDC_GIT}.tar.gz
 SFDC_SRPM := $(call srpm_for,SPECS/sfdc.spec)
+NDK_SRC = SOURCES/NDK39.lha
+NDK_SRPM := $(call srpm_for,SPECS/amigaos-m68k-ndk.spec)
 BINUTILS_GIT = 6c305f791194ccdddfc6850b08046e5701411b2b
 BINUTILS_URL = https://github.com/cahirwpz/amigaos-binutils-2.9.1/archive/${BINUTILS_GIT}/amigaos-binutils-2.9.1-${BINUTILS_GIT}.tar.gz
 BINUTILS_SRC = SOURCES/amigaos-binutils-2.9.1-${BINUTILS_GIT}.tar.gz
@@ -44,6 +46,7 @@ SOURCES = \
 	${FD2SFD_SRC} \
 	${FLEXCAT_SRC} \
 	${SFDC_SRC} \
+	${NDK_SRC} \
 	${BINUTILS_SRC} \
 	${GCC_SRC} \
 	${CROSS_SRC}
@@ -53,6 +56,7 @@ SRPMS = \
 	${SFDC_SRPM} \
 	${FD2PRAGMA_SRPM} \
 	${FD2SFD_SRPM} \
+	${NDK_SRPM} \
 	${BINUTILS_SRPM} \
 	${GCC_SRPM}
 
@@ -98,6 +102,9 @@ ${FD2PRAGMA_SRPM}: SPECS/fd2pragma.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${FD2SFD_SRPM}: SPECS/fd2sfd.spec verified.stamp
+	${RPMBUILD} -bs $<
+
+${NDK_SRPM}: SPECS/amigaos-m68k-ndk.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${BINUTILS_SRPM}: SPECS/amigaos-m68k-binutils.spec verified.stamp

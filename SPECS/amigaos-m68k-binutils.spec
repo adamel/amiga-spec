@@ -1,68 +1,81 @@
-%define gitdate 20170520
-%define gitrev 6c305f791194ccdddfc6850b08046e5701411b2b
-%define gitshort 6c305f79
-%define _target m68k-amigaos
+%global gitdate 20170520
+%global gitrev 6c305f791194ccdddfc6850b08046e5701411b2b
+%global gitshort 6c305f79
+%global cross_target m68k-amigaos
 
-Name:		amigaos-m68k-binutils
-Version:	2.9.1
-Release:	%{gitdate}_2%{?dist}
-Summary:	Cross-compiled version of binutils for AmigaOS M68k
-Group:		Development/Tools
-License:	GPLv2+
-URL:		https://github.com/cahirwpz/amigaos-binutils-%{version}
-Source0:	https://github.com/cahirwpz/amigaos-binutils-%{version}/archive/%{gitrev}/amigaos-binutils-%{version}-%{gitrev}.tar.gz
-Patch0:		amigaos-binutils-2.9.1-64bit.patch
+Name:           amigaos-m68k-binutils
+Version:        2.9.1^%{gitdate}git%{gitshort}
+Release:        2%{?dist}
+Summary:        Cross-compiled binutils for AmigaOS m68k
+License:        GPL-2.0-or-later
+URL:            https://github.com/cahirwpz/amigaos-binutils-2.9.1
+Source0:        https://github.com/cahirwpz/amigaos-binutils-2.9.1/archive/%{gitrev}/amigaos-binutils-2.9.1-%{gitrev}.tar.gz
+Patch0:         amigaos-binutils-2.9.1-64bit.patch
 
-BuildRequires:	flex
-
+BuildRequires:  flex
+BuildRequires:  gcc
+BuildRequires:  make
 
 %description
+Cross-compiling GNU binutils targeting AmigaOS on Motorola 680x0 (m68k).
 
 
 %prep
-%setup -q -n amigaos-binutils-%{version}-%{gitrev}
-%patch0 -p1
+%autosetup -n amigaos-binutils-2.9.1-%{gitrev} -p1
 touch gas/config/m68k-parse.c gas/config/m68k-parse.h
 
 
 %build
-%configure --target=%{_target} --program-prefix=%{_target}-
+%configure --target=%{cross_target} --program-prefix=%{cross_target}-
 %make_build
 
 
 %install
-rm -rf $RPM_BUILD_ROOT
-# DESTDIR not supported by old binutils.
-%makeinstall
+# DESTDIR is not supported by binutils 2.9.1; pass explicit install dirs.
+make install \
+    prefix=%{buildroot}%{_prefix} \
+    exec_prefix=%{buildroot}%{_exec_prefix} \
+    bindir=%{buildroot}%{_bindir} \
+    libdir=%{buildroot}%{_libdir} \
+    includedir=%{buildroot}%{_includedir} \
+    mandir=%{buildroot}%{_mandir} \
+    infodir=%{buildroot}%{_infodir} \
+    datadir=%{buildroot}%{_datadir}
+
+# Remove host headers/libraries that conflict with native binutils.
+rm -f %{buildroot}%{_includedir}/ansidecl.h \
+      %{buildroot}%{_includedir}/bfd.h \
+      %{buildroot}%{_includedir}/bfdlink.h \
+      %{buildroot}%{_libdir}/libbfd.* \
+      %{buildroot}%{_libdir}/libiberty.* \
+      %{buildroot}%{_libdir}/libopcodes.*
+rm -rf %{buildroot}%{_infodir}
 
 
 %files
-%{_bindir}/%{_target}-*
-# Omit these.
-%exclude %{_includedir}/ansidecl.h
-%exclude %{_includedir}/bfd.h
-%exclude %{_includedir}/bfdlink.h
-%exclude %{_libdir}/libbfd.*
-%exclude %{_libdir}/libiberty.*
-%exclude %{_libdir}/libopcodes.*
-%dir %{_prefix}/%{_target}
-%dir %{_prefix}/%{_target}/bin
-%{_prefix}/%{_target}/bin/ar
-%{_prefix}/%{_target}/bin/as
-%{_prefix}/%{_target}/bin/ld
-%{_prefix}/%{_target}/bin/nm
-%{_prefix}/%{_target}/bin/ranlib
-%{_prefix}/%{_target}/bin/strip
-%dir %{_prefix}/%{_target}/lib/ldscripts
-%{_prefix}/%{_target}/lib/ldscripts/*.x
-%{_prefix}/%{_target}/lib/ldscripts/*.xbn
-%{_prefix}/%{_target}/lib/ldscripts/*.xn
-%{_prefix}/%{_target}/lib/ldscripts/*.xr
-%{_prefix}/%{_target}/lib/ldscripts/*.xu
-%{_mandir}/man1/%{_target}-*.1.gz
+%license COPYING
+%{_bindir}/%{cross_target}-*
+%dir %{_prefix}/%{cross_target}
+%dir %{_prefix}/%{cross_target}/bin
+%{_prefix}/%{cross_target}/bin/ar
+%{_prefix}/%{cross_target}/bin/as
+%{_prefix}/%{cross_target}/bin/ld
+%{_prefix}/%{cross_target}/bin/nm
+%{_prefix}/%{cross_target}/bin/ranlib
+%{_prefix}/%{cross_target}/bin/strip
+%dir %{_prefix}/%{cross_target}/lib/ldscripts
+%{_prefix}/%{cross_target}/lib/ldscripts/*.x
+%{_prefix}/%{cross_target}/lib/ldscripts/*.xbn
+%{_prefix}/%{cross_target}/lib/ldscripts/*.xn
+%{_prefix}/%{cross_target}/lib/ldscripts/*.xr
+%{_prefix}/%{cross_target}/lib/ldscripts/*.xu
+%{_mandir}/man1/%{cross_target}-*.1*
 
 
 %changelog
+* Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.9.1^20170520git6c305f79-2
+- Update spec file to conform to current Fedora packaging guidelines.
+
 * Mon May 22 2017 Marcus Sundberg <marcus@marcussundberg.com> - 2.9.1-20170520_2
 - Make it work on 64 bit platforms.
 

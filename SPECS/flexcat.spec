@@ -1,68 +1,57 @@
-%define sddir %{_prefix}/lib/%{name}
+%global sddir %{_prefix}/lib/%{name}
 
-Name:		flexcat
-Version:	2.18
-Release:	1%{?dist}
-Summary:	Tool to create Amiga localization catalogs
-Group:		Development/Tools
-License:	GPLv2+
-URL:		https://github.com/adtools/flexcat
-Source0:	https://github.com/adtools/flexcat/archive/2.18/flexcat-2.18.tar.gz
+Name:           flexcat
+Version:        2.18
+Release:        1%{?dist}
+Summary:        Tool to create Amiga localization catalogs
+License:        GPL-2.0-or-later
+URL:            https://github.com/adtools/flexcat
+Source0:        https://github.com/adtools/flexcat/archive/%{version}/%{name}-%{version}.tar.gz
 
-BuildRequires:	texinfo
-
-Requires(post):	info
-Requires(preun):info
+BuildRequires:  gcc
+BuildRequires:  make
+BuildRequires:  texinfo
 
 %description
 FlexCat is a tool to create Amiga localization catalogs similar to
 what the good-old CatComp tool does. However, it can also create
 source and header files for developers and can be used on other
-platforms (Unix, Windows, etc.)
+platforms (Unix, Windows, etc.).
 
 
 %prep
-%setup -q
+%autosetup
 
 
 %build
-make %{?_smp_mflags}
+%make_build
 
 
 %install
-rm -rf $RPM_BUILD_ROOT
-install -D -m 0755 src/bin_unix/flexcat $RPM_BUILD_ROOT%{_bindir}/flexcat
-install -d -m 0755 $RPM_BUILD_ROOT%{sddir}
-install -m 0644 src/sd/*.cc $RPM_BUILD_ROOT%{sddir}/
-install -m 0644 src/sd/*.h $RPM_BUILD_ROOT%{sddir}/
-install -m 0644 src/sd/*.sd $RPM_BUILD_ROOT%{sddir}/
-makeinfo --force doc/FlexCat_english.texinfo > doc/%{name}.info
-install -D -m 0644 doc/%{name}.info $RPM_BUILD_ROOT%{_infodir}/%{name}.info
-
-%clean
-rm -rf $RPM_BUILD_ROOT
-
-
-%post
-/sbin/install-info %{_infodir}/%{name}.info %{_infodir}/dir || :
-
-%preun
-if [ $1 = 0 ] ; then
-	/sbin/install-info --delete %{_infodir}/%{name}.info %{_infodir}/dir || :
-fi
+install -p -D -m 0755 src/bin_unix/flexcat %{buildroot}%{_bindir}/flexcat
+install -d -m 0755 %{buildroot}%{sddir}
+install -p -m 0644 src/sd/*.cc %{buildroot}%{sddir}/
+install -p -m 0644 src/sd/*.h %{buildroot}%{sddir}/
+install -p -m 0644 src/sd/*.sd %{buildroot}%{sddir}/
+makeinfo --force doc/FlexCat_english.texinfo -o doc/%{name}.info
+install -p -D -m 0644 doc/%{name}.info %{buildroot}%{_infodir}/%{name}.info
 
 
 %files
-%doc COPYING
+%license COPYING
 %doc doc/FlexCat.readme
 %doc src/sd/*.readme
-%doc %{_infodir}/%{name}.info.gz
+%{_infodir}/%{name}.info*
 %{_bindir}/flexcat
 %dir %{sddir}
 %{sddir}/*.cc
 %{sddir}/*.h
 %{sddir}/*.sd
 
+
 %changelog
+* Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.18-1
+- Update spec file to conform to current Fedora packaging guidelines.
+
 * Wed May 17 2017 Marcus Sundberg <marcus@marcussundberg.com> - 2.18-1
 - Initial packaging of flexcat 2.18.

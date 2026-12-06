@@ -1,48 +1,48 @@
-%define gitbase https://github.com/cnvogelg/amitools
-%define gitdate 20170316
-%define gitcommit fdc4d32d6cb418088771733cc82c379cd10ef4c4
-%define unmangled_version %{gitcommit}
-%define gitshort fdc4d32d
+%global gitbase https://github.com/cnvogelg/amitools
+%global gitdate 20170316
+%global gitcommit fdc4d32d6cb418088771733cc82c379cd10ef4c4
+%global gitshort fdc4d32d
 
-Summary: A package to support development with classic Amiga m68k systems
-Name: amitools
-Version: 0.1_%{gitdate}_%{gitshort}
-Release: 1%{?dist}
-Source0: %{gitbase}/archive/%{gitcommit}/%{name}-%{unmangled_version}.tar.gz
-License: GPLv2
-Group: Development/Tools
-BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot
-Vendor: Christian Vogelgsang <chris@vogelgsang.org>
-URL: %{gitbase}
+Name:           amitools
+Version:        0.1^%{gitdate}git%{gitshort}
+Release:        1%{?dist}
+Summary:        Tools to support development with classic Amiga m68k systems
+License:        GPL-2.0-only
+URL:            %{gitbase}
+Source0:        %{gitbase}/archive/%{gitcommit}/%{name}-%{gitcommit}.tar.gz
 
-BuildRequires: python
-BuildRequires: python-setuptools
-BuildRequires: python-devel
-BuildRequires: Cython >= 0.21
+BuildRequires:  gcc
+BuildRequires:  python3-Cython >= 0.21
+BuildRequires:  python3-devel
+BuildRequires:  python3-setuptools
 
 %description
-amitools is a collection of (currently python 2.x only) tools that I've
-written to work with Amiga OS binaries and files on Mac OS X. But they
-should work on all other platforms supporting Pythons, too.
+amitools is a collection of tools to work with AmigaOS binaries and files
+on Unix-like systems, focused on classic 680x0 AmigaOS 1.x - 3.x systems.
 
-I focus with my tools on classic Amiga setups, i.e. a 680x0 based system with
-Amiga OS 1.x - 3.x running on it. However, this is an open project, so you can
-provide other Amiga support, too.
-
-The tools are mostly developer-oriented, so a background in Amiga programming
-will be very helpful.
 
 %prep
-%setup -n %{name}-%{unmangled_version} -n %{name}-%{unmangled_version}
+%autosetup -n %{name}-%{gitcommit}
+
 
 %build
-env CFLAGS="$RPM_OPT_FLAGS" python setup.py build
+%py3_build
+
 
 %install
-python setup.py install --single-version-externally-managed -O1 --root=$RPM_BUILD_ROOT --record=INSTALLED_FILES
+%py3_install
 
-%clean
-rm -rf $RPM_BUILD_ROOT
 
-%files -f INSTALLED_FILES
-%defattr(-,root,root)
+%files
+%doc README.md
+%{_bindir}/*
+%{python3_sitearch}/%{name}/
+%{python3_sitearch}/%{name}-*.egg-info/
+
+
+%changelog
+* Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 0.1^20170316gitfdc4d32d-1
+- Update spec file to conform to current Fedora packaging guidelines.
+
+* Sun Apr 09 2017 Marcus Sundberg <marcus@marcussundberg.com> - 0.1_20170316_fdc4d32d-1
+- Initial RPM packaging.

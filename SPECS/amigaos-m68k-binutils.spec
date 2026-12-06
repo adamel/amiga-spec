@@ -2,6 +2,7 @@
 %global gitrev 6c305f791194ccdddfc6850b08046e5701411b2b
 %global gitshort 6c305f79
 %global cross_target m68k-amigaos
+%global _lto_cflags %{nil}
 
 Name:           amigaos-m68k-binutils
 Version:        2.9.1^%{gitdate}git%{gitshort}
@@ -26,8 +27,9 @@ touch gas/config/m68k-parse.c gas/config/m68k-parse.h
 
 
 %build
+export CFLAGS="%{optflags} -std=gnu89 -fcommon -Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-format-security"
 %configure --target=%{cross_target} --program-prefix=%{cross_target}-
-%make_build
+%make_build CFLAGS="$CFLAGS"
 
 
 %install

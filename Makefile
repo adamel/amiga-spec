@@ -1,33 +1,36 @@
 PWD = $(shell pwd)
-DIST = epel-7-x86_64
-MOCK = mock --resultdir=$(PWD)/RPMS
+DIST ?= alma+epel-10-x86_64_v2
+MOCK = mock --chain --localrepo=$(PWD)/mock-results
 RPMBUILD = rpmbuild --define="_topdir $$PWD"
+
+RPMSPEC = rpmspec --define="_topdir $(PWD)" -q --srpm
+srpm_for = SRPMS/$(shell $(RPMSPEC) $(1)).rpm
 
 FD2PRAGMA_URL =
 FD2PRAGMA_SRC =
 FD2PRAGMA_SRPM =
 FLEXCAT_URL = https://github.com/adtools/flexcat/archive/2.18/flexcat-2.18.tar.gz
 FLEXCAT_SRC = SOURCES/flexcat-2.18.tar.gz
-FLEXCAT_SRPM = SRPMS/flexcat-2.18-1.el7.centos.src.rpm
+FLEXCAT_SRPM := $(call srpm_for,SPECS/flexcat.spec)
 AMITOOLS_GIT = fdc4d32d6cb418088771733cc82c379cd10ef4c4
 AMITOOLS_URL = https://github.com/cnvogelg/amitools/archive/${AMITOOLS_GIT}/amitools-${AMITOOLS_GIT}.tar.gz
 AMITOOLS_SRC = SOURCES/amitools-${AMITOOLS_GIT}.tar.gz
-AMITOOLS_SRPM = SRPMS/amitools-0.1_20170316_fdc4d32d-1.el7.centos.src.rpm
+AMITOOLS_SRPM := $(call srpm_for,SPECS/amitools.spec)
 SFDC_GIT = ddebac90d27bc3361142c7c20cfd8b619ee7ed8c
 SFDC_URL = https://github.com/adtools/sfdc/archive/${SFDC_GIT}/sfdc-${SFDC_GIT}.tar.gz
 SFDC_SRC = SOURCES/sfdc-${SFDC_GIT}.tar.gz
-SFDC_SRPM = SRPMS/sfdc-20170520_1.el7.centos.src.rpm
+SFDC_SRPM := $(call srpm_for,SPECS/sfdc.spec)
 BINUTILS_GIT = 6c305f791194ccdddfc6850b08046e5701411b2b
 BINUTILS_URL = https://github.com/cahirwpz/amigaos-binutils-2.9.1/archive/${BINUTILS_GIT}/amigaos-binutils-2.9.1-${BINUTILS_GIT}.tar.gz
 BINUTILS_SRC = SOURCES/amigaos-binutils-2.9.1-${BINUTILS_GIT}.tar.gz
-BINUTILS_SRPM = SRPMS/amigaos-m68k-binutils-2.9.1-20170520_2.el7.centos.src.rpm
+BINUTILS_SRPM := $(call srpm_for,SPECS/amigaos-m68k-binutils.spec)
 GCC_GIT = eef13d1aba997f0f5ace10762bb6686b9fcb3c12
 GCC_URL = https://github.com/cahirwpz/amigaos-gcc-2.95.3/archive/${GCC_GIT}/amigaos-gcc-2.95.3-${GCC_GIT}.tar.gz
 GCC_SRC = SOURCES/amigaos-gcc-2.95.3-${GCC_GIT}.tar.gz
-GCC_SRPM = SRPMS/amigaos-m68k-gcc-2.95.3-20170520_1.el7.centos.src.rpm
+GCC_SRPM := $(call srpm_for,SPECS/amigaos-m68k-gcc.spec)
 CROSS_URL = https://github.com/cahirwpz/amigaos-cross-toolchain/archive/7366ec9c00288a66baed6ad1d29f8efc554ab507/amigaos-cross-toolchain-7366ec9c00288a66baed6ad1d29f8efc554ab507.tar.gz
 CROSS_SRC = SOURCES/amigaos-cross-toolchain-7366ec9c00288a66baed6ad1d29f8efc554ab507.tar.gz
-CROSS_SRPM = SRPMS/amigaos-cross-toolchain-20170513_7366ec9c-1.el7.centos.src.rpm
+CROSS_SRPM := $(call srpm_for,SPECS/amigaos-cross-toolchain.spec)
 
 SOURCES = \
 	${AMITOOLS_SRC} \
@@ -39,18 +42,30 @@ SOURCES = \
 
 SRPMS = \
 	${FLEXCAT_SRPM} \
-	${AMITOOLS_SRPM} \
 	${SFDC_SRPM} \
 	${BINUTILS_SRPM} \
-	${GCC_SRPM} \
-	${CROSS_SRPM}
+	${GCC_SRPM}
 
 all: verified.stamp
 	@echo "All sources are downloaded, you can now run make build or make mockbuild"
 
-mockbuild: verified.stamp
+mockbuild: srpms
+	@to_build=""; \
 	for srpm in ${SRPMS}; do \
-		${MOCK} -r ${DIST} $$srpm; \
+		nvr=$$(basename "$$srpm" .src.rpm); \
+		res="mock-results/results/${DIST}/$$nvr"; \
+		if [ ! -f "$$res/success" ] || [ "$$srpm" -nt "$$res/success" ]; then \
+			rm -rf "$$res"; \
+			to_build="$$to_build $$srpm"; \
+		fi; \
+	done; \
+	if [ -n "$$to_build" ]; then \
+		${MOCK} -r ${DIST} $$to_build; \
+	fi
+	mkdir -p RPMS
+	@for srpm in ${SRPMS}; do \
+		nvr=$$(basename "$$srpm" .src.rpm); \
+		find "mock-results/results/${DIST}/$$nvr" -maxdepth 1 -name '*.rpm' ! -name '*.src.rpm' -exec cp -p {} RPMS/ \; ; \
 	done
 
 build: srpms
@@ -60,22 +75,22 @@ build: srpms
 
 srpms: ${SRPMS}
 
-${FLEXCAT_SRPM}: SPECS/flexcat.spec verified.stamp 
+${FLEXCAT_SRPM}: SPECS/flexcat.spec verified.stamp
 	${RPMBUILD} -bs $<
 
-${AMITOOLS_SRPM}: SPECS/amitools.spec verified.stamp 
+${AMITOOLS_SRPM}: SPECS/amitools.spec verified.stamp
 	${RPMBUILD} -bs $<
 
-${SFDC_SRPM}: SPECS/sfdc.spec verified.stamp 
+${SFDC_SRPM}: SPECS/sfdc.spec verified.stamp
 	${RPMBUILD} -bs $<
 
-${BINUTILS_SRPM}: SPECS/amigaos-m68k-binutils.spec verified.stamp 
+${BINUTILS_SRPM}: SPECS/amigaos-m68k-binutils.spec verified.stamp
 	${RPMBUILD} -bs $<
 
-${GCC_SRPM}: SPECS/amigaos-m68k-gcc.spec verified.stamp 
+${GCC_SRPM}: SPECS/amigaos-m68k-gcc.spec verified.stamp
 	${RPMBUILD} -bs $<
 
-${CROSS_SRPM}: SPECS/amigaos-cross-toolchain.spec verified.stamp 
+${CROSS_SRPM}: SPECS/amigaos-cross-toolchain.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 verified.stamp: ${SOURCES} sources.sha256
@@ -105,7 +120,7 @@ $(CROSS_SRC):
 
 clean:
 	rm -f verified.stamp ${SRPMS}
-	rm -rf RPMS
+	rm -rf RPMS mock-results
 
 distclean: clean
 	rm -f ${SOURCES}

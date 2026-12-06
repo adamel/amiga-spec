@@ -10,6 +10,10 @@ FD2PRAGMA_GIT = 8c0f352c348a3252f84170eab737919372562e82
 FD2PRAGMA_URL = https://github.com/adtools/fd2pragma/archive/${FD2PRAGMA_GIT}/fd2pragma-${FD2PRAGMA_GIT}.tar.gz
 FD2PRAGMA_SRC = SOURCES/fd2pragma-${FD2PRAGMA_GIT}.tar.gz
 FD2PRAGMA_SRPM := $(call srpm_for,SPECS/fd2pragma.spec)
+FD2SFD_GIT = bd7e6dd24a87676fe48fcabdcacffb901cb5577c
+FD2SFD_URL = https://github.com/adtools/fd2sfd/archive/${FD2SFD_GIT}/fd2sfd-${FD2SFD_GIT}.tar.gz
+FD2SFD_SRC = SOURCES/fd2sfd-${FD2SFD_GIT}.tar.gz
+FD2SFD_SRPM := $(call srpm_for,SPECS/fd2sfd.spec)
 FLEXCAT_GIT = 38ad07cf0d2bb789826a929f4e6f7d26556414ff
 FLEXCAT_URL = https://github.com/adtools/flexcat/archive/${FLEXCAT_GIT}/flexcat-${FLEXCAT_GIT}.tar.gz
 FLEXCAT_SRC = SOURCES/flexcat-${FLEXCAT_GIT}.tar.gz
@@ -37,6 +41,7 @@ CROSS_SRPM := $(call srpm_for,SPECS/amigaos-cross-toolchain.spec)
 SOURCES = \
 	${AMITOOLS_SRC} \
 	${FD2PRAGMA_SRC} \
+	${FD2SFD_SRC} \
 	${FLEXCAT_SRC} \
 	${SFDC_SRC} \
 	${BINUTILS_SRC} \
@@ -47,6 +52,7 @@ SRPMS = \
 	${FLEXCAT_SRPM} \
 	${SFDC_SRPM} \
 	${FD2PRAGMA_SRPM} \
+	${FD2SFD_SRPM} \
 	${BINUTILS_SRPM} \
 	${GCC_SRPM}
 
@@ -91,6 +97,9 @@ ${SFDC_SRPM}: SPECS/sfdc.spec verified.stamp
 ${FD2PRAGMA_SRPM}: SPECS/fd2pragma.spec verified.stamp
 	${RPMBUILD} -bs $<
 
+${FD2SFD_SRPM}: SPECS/fd2sfd.spec verified.stamp
+	${RPMBUILD} -bs $<
+
 ${BINUTILS_SRPM}: SPECS/amigaos-m68k-binutils.spec verified.stamp
 	${RPMBUILD} -bs $<
 
@@ -108,6 +117,9 @@ download: ${SOURCES} sources.sha256
 
 $(FD2PRAGMA_SRC):
 	wget $(FD2PRAGMA_URL) -O $@
+
+$(FD2SFD_SRC):
+	wget $(FD2SFD_URL) -O $@
 
 $(FLEXCAT_SRC):
 	wget $(FLEXCAT_URL) -O $@

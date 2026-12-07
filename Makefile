@@ -39,6 +39,10 @@ GCC_GIT = 75a558d4cf5561d7db8c3be1280fb9e816f2a41c
 GCC_URL = https://github.com/adtools/amigaos-gcc-2.95.3/archive/${GCC_GIT}/amigaos-gcc-2.95.3-${GCC_GIT}.tar.gz
 GCC_SRC = SOURCES/amigaos-gcc-2.95.3-${GCC_GIT}.tar.gz
 GCC_SRPM := $(call srpm_for,SPECS/amigaos-m68k-gcc.spec)
+LIBNIX_GIT = e7bfc563a4dda18c2c0d9dd95f863a3bb6c2a356
+LIBNIX_URL = https://github.com/adtools/libnix/archive/${LIBNIX_GIT}/libnix-${LIBNIX_GIT}.tar.gz
+LIBNIX_SRC = SOURCES/libnix-${LIBNIX_GIT}.tar.gz
+LIBNIX_SRPM := $(call srpm_for,SPECS/amigaos-m68k-libnix.spec)
 CROSS_URL = https://github.com/cahirwpz/amigaos-cross-toolchain/archive/7366ec9c00288a66baed6ad1d29f8efc554ab507/amigaos-cross-toolchain-7366ec9c00288a66baed6ad1d29f8efc554ab507.tar.gz
 CROSS_SRC = SOURCES/amigaos-cross-toolchain-7366ec9c00288a66baed6ad1d29f8efc554ab507.tar.gz
 CROSS_SRPM := $(call srpm_for,SPECS/amigaos-cross-toolchain.spec)
@@ -53,6 +57,7 @@ SOURCES = \
 	${BINUTILS_SRC} \
 	${BINUTILS_291_SRC} \
 	${GCC_SRC} \
+	${LIBNIX_SRC} \
 	${CROSS_SRC}
 
 SRPMS = \
@@ -62,7 +67,8 @@ SRPMS = \
 	${FD2SFD_SRPM} \
 	${NDK_SRPM} \
 	${BINUTILS_SRPM} \
-	${GCC_SRPM}
+	${GCC_SRPM} \
+	${LIBNIX_SRPM}
 
 all: verified.stamp
 	@echo "All sources are downloaded, you can now run make build or make mockbuild"
@@ -117,6 +123,9 @@ ${BINUTILS_SRPM}: SPECS/amigaos-m68k-binutils.spec verified.stamp
 ${GCC_SRPM}: SPECS/amigaos-m68k-gcc.spec verified.stamp
 	${RPMBUILD} -bs $<
 
+${LIBNIX_SRPM}: SPECS/amigaos-m68k-libnix.spec verified.stamp
+	${RPMBUILD} -bs $<
+
 ${CROSS_SRPM}: SPECS/amigaos-cross-toolchain.spec verified.stamp
 	${RPMBUILD} -bs $<
 
@@ -149,6 +158,9 @@ $(BINUTILS_291_SRC):
 
 $(GCC_SRC):
 	wget $(GCC_URL) -O $@
+
+$(LIBNIX_SRC):
+	wget $(LIBNIX_URL) -O $@
 
 $(CROSS_SRC):
 	wget $(CROSS_URL) -O $@

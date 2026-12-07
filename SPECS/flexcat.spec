@@ -1,12 +1,15 @@
+%global gitdate 20210513
+%global gitrev 38ad07cf0d2bb789826a929f4e6f7d26556414ff
+%global gitshort 38ad07cf
 %global sddir %{_prefix}/lib/%{name}
 
 Name:           flexcat
-Version:        2.18
+Version:        2.18^%{gitdate}git%{gitshort}
 Release:        1%{?dist}
 Summary:        Tool to create Amiga localization catalogs
 License:        GPL-2.0-or-later
 URL:            https://github.com/adtools/flexcat
-Source0:        https://github.com/adtools/flexcat/archive/%{version}/%{name}-%{version}.tar.gz
+Source0:        https://github.com/adtools/flexcat/archive/%{gitrev}/%{name}-%{gitrev}.tar.gz
 
 BuildRequires:  gcc
 BuildRequires:  make
@@ -20,15 +23,15 @@ platforms (Unix, Windows, etc.).
 
 
 %prep
-%autosetup
+%autosetup -n %{name}-%{gitrev}
 
 
 %build
-%make_build
+%make_build DEBUG="" DEBUGSYM="-g" OPTFLAGS="%{optflags}" LDFLAGS="%{build_ldflags}"
 
 
 %install
-install -p -D -m 0755 src/bin_unix/flexcat %{buildroot}%{_bindir}/flexcat
+install -p -D -m 0755 src/bin_unix/flexcat.debug %{buildroot}%{_bindir}/flexcat
 install -d -m 0755 %{buildroot}%{sddir}
 install -p -m 0644 src/sd/*.cc %{buildroot}%{sddir}/
 install -p -m 0644 src/sd/*.h %{buildroot}%{sddir}/
@@ -50,6 +53,9 @@ install -p -D -m 0644 doc/%{name}.info %{buildroot}%{_infodir}/%{name}.info
 
 
 %changelog
+* Mon Dec 07 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.18^20210513git38ad07cf-1
+- Update to latest adtools git snapshot (38ad07cf).
+
 * Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.18-1
 - Update spec file to conform to current Fedora packaging guidelines.
 

@@ -1,17 +1,30 @@
+%bcond_with 2_9_1
+
+%if %{with 2_9_1}
+%global binutils_ver 2.9.1
 %global gitdate 20170520
 %global gitrev 6c305f791194ccdddfc6850b08046e5701411b2b
 %global gitshort 6c305f79
+%else
+%global binutils_ver 2.14
+%global gitdate 20170820
+%global gitrev 557adb953723c1b56b2ac7d9a3d374d52ba1a3aa
+%global gitshort 557adb95
+%endif
+
 %global cross_target m68k-amigaos
 %global _lto_cflags %{nil}
 
 Name:           amigaos-m68k-binutils
-Version:        2.9.1^%{gitdate}git%{gitshort}
-Release:        2%{?dist}
+Version:        %{binutils_ver}^%{gitdate}git%{gitshort}
+Release:        1%{?dist}
 Summary:        Cross-compiled binutils for AmigaOS m68k
 License:        GPL-2.0-or-later
-URL:            https://github.com/cahirwpz/amigaos-binutils-2.9.1
-Source0:        https://github.com/cahirwpz/amigaos-binutils-2.9.1/archive/%{gitrev}/amigaos-binutils-2.9.1-%{gitrev}.tar.gz
+URL:            https://github.com/adtools/amigaos-binutils-%{binutils_ver}
+Source0:        https://github.com/adtools/amigaos-binutils-%{binutils_ver}/archive/%{gitrev}/amigaos-binutils-%{binutils_ver}-%{gitrev}.tar.gz
+%if %{with 2_9_1}
 Patch0:         amigaos-binutils-2.9.1-64bit.patch
+%endif
 
 BuildRequires:  flex
 BuildRequires:  gcc
@@ -22,19 +35,22 @@ Cross-compiling GNU binutils targeting AmigaOS on Motorola 680x0 (m68k).
 
 
 %prep
-%autosetup -n amigaos-binutils-2.9.1-%{gitrev} -p1
-touch gas/config/m68k-parse.c gas/config/m68k-parse.h
+%autosetup -n amigaos-binutils-%{binutils_ver}-%{gitrev} -p1
+if [ -f gas/config/m68k-parse.c ]; then
+    touch gas/config/m68k-parse.c gas/config/m68k-parse.h
+fi
 
 
 %build
 export CFLAGS="%{optflags} -std=gnu89 -fcommon -Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-format-security"
-%configure --target=%{cross_target} --program-prefix=%{cross_target}-
-%make_build CFLAGS="$CFLAGS"
+%configure --target=%{cross_target} --program-prefix=%{cross_target}- --disable-nls
+%make_build CFLAGS="$CFLAGS" MAKEINFO=true
 
 
 %install
-# DESTDIR is not supported by binutils 2.9.1; pass explicit install dirs.
+# Pass explicit install dirs so both binutils 2.9.1 and 2.14 install cleanly.
 make install \
+    MAKEINFO=true \
     prefix=%{buildroot}%{_prefix} \
     exec_prefix=%{buildroot}%{_exec_prefix} \
     bindir=%{buildroot}%{_bindir} \
@@ -48,10 +64,13 @@ make install \
 rm -f %{buildroot}%{_includedir}/ansidecl.h \
       %{buildroot}%{_includedir}/bfd.h \
       %{buildroot}%{_includedir}/bfdlink.h \
+      %{buildroot}%{_includedir}/dis-asm.h \
+      %{buildroot}%{_includedir}/symcat.h \
       %{buildroot}%{_libdir}/libbfd.* \
       %{buildroot}%{_libdir}/libiberty.* \
-      %{buildroot}%{_libdir}/libopcodes.*
-rm -rf %{buildroot}%{_infodir}
+      %{buildroot}%{_libdir}/libopcodes.* \
+      %{buildroot}%{_prefix}/lib/libiberty.*
+rm -rf %{buildroot}%{_infodir} %{buildroot}%{_datadir}/locale
 
 
 %files
@@ -59,22 +78,16 @@ rm -rf %{buildroot}%{_infodir}
 %{_bindir}/%{cross_target}-*
 %dir %{_prefix}/%{cross_target}
 %dir %{_prefix}/%{cross_target}/bin
-%{_prefix}/%{cross_target}/bin/ar
-%{_prefix}/%{cross_target}/bin/as
-%{_prefix}/%{cross_target}/bin/ld
-%{_prefix}/%{cross_target}/bin/nm
-%{_prefix}/%{cross_target}/bin/ranlib
-%{_prefix}/%{cross_target}/bin/strip
+%{_prefix}/%{cross_target}/bin/*
 %dir %{_prefix}/%{cross_target}/lib/ldscripts
-%{_prefix}/%{cross_target}/lib/ldscripts/*.x
-%{_prefix}/%{cross_target}/lib/ldscripts/*.xbn
-%{_prefix}/%{cross_target}/lib/ldscripts/*.xn
-%{_prefix}/%{cross_target}/lib/ldscripts/*.xr
-%{_prefix}/%{cross_target}/lib/ldscripts/*.xu
+%{_prefix}/%{cross_target}/lib/ldscripts/*
 %{_mandir}/man1/%{cross_target}-*.1*
 
 
 %changelog
+* Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.14^20151128git2a89d7fe-1
+- Switch default to adtools binutils 2.14 and support --with=2_9_1 for 2.9.1.
+
 * Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.9.1^20170520git6c305f79-2
 - Update spec file to conform to current Fedora packaging guidelines.
 

@@ -28,9 +28,12 @@ SFDC_SRC = SOURCES/sfdc-${SFDC_GIT}.tar.gz
 SFDC_SRPM := $(call srpm_for,SPECS/sfdc.spec)
 NDK_SRC = SOURCES/NDK39.lha
 NDK_SRPM := $(call srpm_for,SPECS/amigaos-m68k-ndk.spec)
-BINUTILS_GIT = 6c305f791194ccdddfc6850b08046e5701411b2b
-BINUTILS_URL = https://github.com/cahirwpz/amigaos-binutils-2.9.1/archive/${BINUTILS_GIT}/amigaos-binutils-2.9.1-${BINUTILS_GIT}.tar.gz
-BINUTILS_SRC = SOURCES/amigaos-binutils-2.9.1-${BINUTILS_GIT}.tar.gz
+BINUTILS_GIT = 557adb953723c1b56b2ac7d9a3d374d52ba1a3aa
+BINUTILS_URL = https://github.com/adtools/amigaos-binutils-2.14/archive/${BINUTILS_GIT}/amigaos-binutils-2.14-${BINUTILS_GIT}.tar.gz
+BINUTILS_SRC = SOURCES/amigaos-binutils-2.14-${BINUTILS_GIT}.tar.gz
+BINUTILS_291_GIT = 6c305f791194ccdddfc6850b08046e5701411b2b
+BINUTILS_291_URL = https://github.com/adtools/amigaos-binutils-2.9.1/archive/${BINUTILS_291_GIT}/amigaos-binutils-2.9.1-${BINUTILS_291_GIT}.tar.gz
+BINUTILS_291_SRC = SOURCES/amigaos-binutils-2.9.1-${BINUTILS_291_GIT}.tar.gz
 BINUTILS_SRPM := $(call srpm_for,SPECS/amigaos-m68k-binutils.spec)
 GCC_GIT = eef13d1aba997f0f5ace10762bb6686b9fcb3c12
 GCC_URL = https://github.com/cahirwpz/amigaos-gcc-2.95.3/archive/${GCC_GIT}/amigaos-gcc-2.95.3-${GCC_GIT}.tar.gz
@@ -48,6 +51,7 @@ SOURCES = \
 	${SFDC_SRC} \
 	${NDK_SRC} \
 	${BINUTILS_SRC} \
+	${BINUTILS_291_SRC} \
 	${GCC_SRC} \
 	${CROSS_SRC}
 
@@ -139,6 +143,9 @@ $(SFDC_SRC):
 
 $(BINUTILS_SRC):
 	wget $(BINUTILS_URL) -O $@
+
+$(BINUTILS_291_SRC):
+	wget $(BINUTILS_291_URL) -O $@
 
 $(GCC_SRC):
 	wget $(GCC_URL) -O $@

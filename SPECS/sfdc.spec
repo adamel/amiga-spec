@@ -1,9 +1,9 @@
-%global gitdate 20170520
-%global gitrev ddebac90d27bc3361142c7c20cfd8b619ee7ed8c
-%global gitshort ddebac90
+%global gitdate 20220405
+%global gitrev bd80d4d65fde0acf3d52cd1b0740c06306e2c219
+%global gitshort bd80d4d6
 
 Name:           sfdc
-Version:        0^%{gitdate}git%{gitshort}
+Version:        1.12^%{gitdate}git%{gitshort}
 Release:        1%{?dist}
 Summary:        Open source replacement for Amiga sfd tool
 License:        GPL-2.0-or-later

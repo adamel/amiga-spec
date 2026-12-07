@@ -1,8 +1,9 @@
-%global gitdate 20170520
-%global gitrev eef13d1aba997f0f5ace10762bb6686b9fcb3c12
-%global gitshort eef13d1a
+%global gitdate 20200724
+%global gitrev 75a558d4cf5561d7db8c3be1280fb9e816f2a41c
+%global gitshort 75a558d4
 %global gcc_ver 2.95.3
 %global cross_target m68k-amigaos
+%global _lto_cflags %{nil}
 
 # Do not strip static archives, as they are in Amiga format.
 %global __os_install_post %{_rpmconfigdir}/brp-compress \
@@ -15,8 +16,8 @@ Version:        %{gcc_ver}^%{gitdate}git%{gitshort}
 Release:        1%{?dist}
 Summary:        Cross-compiler GCC for AmigaOS m68k
 License:        GPL-2.0-or-later
-URL:            https://github.com/cahirwpz/amigaos-gcc-%{gcc_ver}
-Source0:        https://github.com/cahirwpz/amigaos-gcc-%{gcc_ver}/archive/%{gitrev}/amigaos-gcc-%{gcc_ver}-%{gitrev}.tar.gz
+URL:            https://github.com/adtools/amigaos-gcc-%{gcc_ver}
+Source0:        https://github.com/adtools/amigaos-gcc-%{gcc_ver}/archive/%{gitrev}/amigaos-gcc-%{gcc_ver}-%{gitrev}.tar.gz
 
 BuildRequires:  amigaos-m68k-binutils
 BuildRequires:  gcc
@@ -31,7 +32,7 @@ on Motorola 680x0 (m68k).
 
 
 %prep
-%autosetup -n amigaos-gcc-%{gcc_ver}-%{gitrev}
+%autosetup -n amigaos-gcc-%{gcc_ver}-%{gitrev} -p1
 %ifarch x86_64
 # Support x86_64 as build/host.
 sed -i -e 's/i\[34567\]86-\*-linux-gnu\*/i[34567]86-*-linux-gnu*|%{_arch}-*-linux-gnu*/' gcc/configure
@@ -59,14 +60,21 @@ EOF
 
 
 %build
-# The same flags are used when compiling for target, so use a basic set
-# instead of the host RPM defaults.
-CFLAGS="-O2 -g -pipe -Wall" CXXFLAGS="-O2 -g -pipe -Wall" %configure \
+# The same CFLAGS are used when compiling for target (e.g. SYSCALLS.c.X), so
+# keep CFLAGS compatible with GCC 2.95.3 and pass host GCC 14 / PIE / 64-bit
+# float-emulation flags via CC.
+export CC="gcc -fPIE -DREAL_ARITHMETIC -std=gnu89 -fcommon -Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-pointer-types -Wno-int-conversion"
+export CFLAGS="-O2 -g -pipe -Wall"
+export CXXFLAGS="-O2 -g -pipe -Wall"
+%configure \
     --target=%{cross_target} --program-prefix=%{cross_target}- \
     --enable-languages=c,c++ --enable-version-specific-runtime-libs
-# Need to make these first for parallel build to work.
-make -C gcc toplev.o
-%make_build all-gcc MAKEINFO=true CFLAGS_FOR_TARGET=-noixemul
+# Build libiberty, generated headers/toplev.o, then compilers in parallel,
+# then libgcc sequentially to avoid GCC 2.95.3's cc1plus vs libgcc2.a race.
+%make_build all-libiberty CC="$CC"
+make -C gcc CC="$CC" CFLAGS="$CFLAGS" toplev.o
+%make_build -C gcc CC="$CC" CFLAGS="$CFLAGS" cc1 cc1plus
+make all-gcc CC="$CC" MAKEINFO=true CFLAGS_FOR_TARGET=-noixemul
 
 
 %install
@@ -125,6 +133,12 @@ rm -rf %{buildroot}%{_infodir}
 
 
 %changelog
+* Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.95.3^20170520giteef13d1a-3
+- Prototype amigaos_function_arg() in amigaos.h to prevent 64-bit rtx truncation.
+
+* Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.95.3^20170520giteef13d1a-2
+- Define REAL_ARITHMETIC so 64-bit host cc1 handles m68881 CONST_DOUBLE constraints.
+
 * Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.95.3^20170520giteef13d1a-1
 - Update spec file to conform to current Fedora packaging guidelines.
 - Fix Summary typo, drop texinfo4 BuildRequires in favor of MAKEINFO=true.

@@ -6,6 +6,9 @@ RPMBUILD = rpmbuild --define="_topdir $$PWD"
 RPMSPEC = rpmspec --define="_topdir $(PWD)" -q --srpm
 srpm_for = SRPMS/$(shell $(RPMSPEC) $(1)).rpm
 
+AGCC_TAG = v16.2-rc27
+RC_TAG = m68k-amigaos-gcc-$(AGCC_TAG)
+
 FD2PRAGMA_GIT = 8c0f352c348a3252f84170eab737919372562e82
 FD2PRAGMA_URL = https://github.com/adtools/fd2pragma/archive/${FD2PRAGMA_GIT}/fd2pragma-${FD2PRAGMA_GIT}.tar.gz
 FD2PRAGMA_SRC = SOURCES/fd2pragma-${FD2PRAGMA_GIT}.tar.gz

@@ -1,14 +1,12 @@
-%global gitdate 20220405
-%global gitrev bd80d4d65fde0acf3d52cd1b0740c06306e2c219
-%global gitshort bd80d4d6
+%global rc_tag m68k-amigaos-gcc-v16.2-rc27
 
 Name:           sfdc
-Version:        1.12^%{gitdate}git%{gitshort}
+Version:        1.15^20261128git928c5b03
 Release:        1%{?dist}
 Summary:        Open source replacement for Amiga sfd tool
 License:        GPL-2.0-or-later
-URL:            https://github.com/adtools/sfdc
-Source0:        https://github.com/adtools/sfdc/archive/%{gitrev}/%{name}-%{gitrev}.tar.gz
+URL:            https://github.com/AmigaPorts/sfdc
+Source0:        https://github.com/AmigaPorts/sfdc/archive/refs/tags/%{rc_tag}/%{name}-%{rc_tag}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  make
@@ -17,11 +15,11 @@ BuildRequires:  perl-interpreter
 
 %description
 sfdc is an open source replacement for Amiga, Inc.'s sfd tool,
-distributed with NDK 3.9. It is also a replacement for fd2inline.
+distributed with the AmigaOS NDK. It is also a replacement for fd2inline.
 
 
 %prep
-%autosetup -n %{name}-%{gitrev}
+%autosetup -n %{name}-%{rc_tag}
 
 
 %build
@@ -31,6 +29,8 @@ distributed with NDK 3.9. It is also a replacement for fd2inline.
 
 %install
 %make_install
+# fd2pragma and fd2sfd are packaged separately.
+rm -f %{buildroot}%{_bindir}/fd2pragma %{buildroot}%{_bindir}/fd2sfd
 
 
 %files
@@ -41,6 +41,9 @@ distributed with NDK 3.9. It is also a replacement for fd2inline.
 
 
 %changelog
+* Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1.15^20261128git928c5b03-1
+- Update to AmigaPorts/sfdc at tag m68k-amigaos-gcc-v16.2-rc27.
+
 * Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 0^20170520gitddebac90-1
 - Update spec file to conform to current Fedora packaging guidelines.
 

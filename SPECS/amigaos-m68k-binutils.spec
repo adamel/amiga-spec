@@ -1,80 +1,77 @@
-%bcond_with 2_9_1
-
-%if %{with 2_9_1}
-%global binutils_ver 2.9.1
-%global gitdate 20170520
-%global gitrev 6c305f791194ccdddfc6850b08046e5701411b2b
-%global gitshort 6c305f79
-%else
-%global binutils_ver 2.14
-%global gitdate 20170820
-%global gitrev 557adb953723c1b56b2ac7d9a3d374d52ba1a3aa
-%global gitshort 557adb95
-%endif
+%global binutils_ver 2.47
+%global binutils_snap 20261201git214c8f25
+%global rc_tag m68k-amigaos-gcc-v16.2-rc27
 
 %global cross_target m68k-amigaos
 %global _lto_cflags %{nil}
 
 Name:           amigaos-m68k-binutils
-Version:        %{binutils_ver}^%{gitdate}git%{gitshort}
+Version:        %{binutils_ver}^%{binutils_snap}
 Release:        1%{?dist}
 Summary:        Cross-compiled binutils for AmigaOS m68k
-License:        GPL-2.0-or-later
-URL:            https://github.com/adtools/amigaos-binutils-%{binutils_ver}
-Source0:        https://github.com/adtools/amigaos-binutils-%{binutils_ver}/archive/%{gitrev}/amigaos-binutils-%{binutils_ver}-%{gitrev}.tar.gz
-%if %{with 2_9_1}
-Patch0:         amigaos-binutils-2.9.1-64bit.patch
-%endif
+License:        GPL-3.0-or-later
+URL:            https://github.com/AmigaPorts/binutils-gdb
+Source0:        https://github.com/AmigaPorts/binutils-gdb/archive/refs/tags/%{rc_tag}/binutils-gdb-%{rc_tag}.tar.gz
 
+BuildRequires:  bison
 BuildRequires:  flex
 BuildRequires:  gcc
+BuildRequires:  gcc-c++
+BuildRequires:  gmp-devel
 BuildRequires:  make
+BuildRequires:  mpfr-devel
+BuildRequires:  zlib-devel
 
 %description
-Cross-compiling GNU binutils targeting AmigaOS on Motorola 680x0 (m68k).
+Cross-compiling GNU binutils (%{binutils_ver}, AmigaPorts %{rc_tag}) targeting
+AmigaOS on Motorola 680x0 (m68k).
 
 
 %prep
-%autosetup -n amigaos-binutils-%{binutils_ver}-%{gitrev} -p1
-if [ -f gas/config/m68k-parse.c ]; then
-    touch gas/config/m68k-parse.c gas/config/m68k-parse.h
-fi
+%autosetup -n binutils-gdb-%{rc_tag} -p1
 
 
 %build
-export CFLAGS="%{optflags} -std=gnu89 -fcommon -Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-format-security"
-%configure --target=%{cross_target} --program-prefix=%{cross_target}- --disable-nls
-%make_build CFLAGS="$CFLAGS" MAKEINFO=true
+mkdir -p _build
+cd _build
+CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" ../configure \
+    --prefix=%{_prefix} \
+    --libdir=%{_libdir} \
+    --mandir=%{_mandir} \
+    --infodir=%{_infodir} \
+    --target=%{cross_target} \
+    --program-prefix=%{cross_target}- \
+    --enable-targets=m68k-elf \
+    --disable-gdb \
+    --disable-sim \
+    --disable-nls \
+    --disable-werror \
+    --without-msgpack \
+    --without-python \
+    --without-guile \
+    --disable-source-highlight
+%make_build MAKEINFO=true
 
 
 %install
-# Pass explicit install dirs so both binutils 2.9.1 and 2.14 install cleanly.
-make install \
-    MAKEINFO=true \
-    prefix=%{buildroot}%{_prefix} \
-    exec_prefix=%{buildroot}%{_exec_prefix} \
-    bindir=%{buildroot}%{_bindir} \
-    libdir=%{buildroot}%{_libdir} \
-    includedir=%{buildroot}%{_includedir} \
-    mandir=%{buildroot}%{_mandir} \
-    infodir=%{buildroot}%{_infodir} \
-    datadir=%{buildroot}%{_datadir}
+make -C _build install DESTDIR=%{buildroot} MAKEINFO=true
 
-# Remove host headers/libraries that conflict with native binutils.
-rm -f %{buildroot}%{_includedir}/ansidecl.h \
-      %{buildroot}%{_includedir}/bfd.h \
-      %{buildroot}%{_includedir}/bfdlink.h \
-      %{buildroot}%{_includedir}/dis-asm.h \
-      %{buildroot}%{_includedir}/symcat.h \
-      %{buildroot}%{_libdir}/libbfd.* \
-      %{buildroot}%{_libdir}/libiberty.* \
-      %{buildroot}%{_libdir}/libopcodes.* \
-      %{buildroot}%{_prefix}/lib/libiberty.*
-rm -rf %{buildroot}%{_infodir} %{buildroot}%{_datadir}/locale
+# Remove host headers/libraries/docs that conflict with native binutils.
+rm -rf %{buildroot}%{_includedir} \
+       %{buildroot}%{_libdir}/bfd-plugins \
+       %{buildroot}%{_libdir}/libbfd.* \
+       %{buildroot}%{_libdir}/libctf* \
+       %{buildroot}%{_libdir}/libiberty.* \
+       %{buildroot}%{_libdir}/libopcodes.* \
+       %{buildroot}%{_libdir}/libsframe* \
+       %{buildroot}%{_prefix}/lib/bfd-plugins \
+       %{buildroot}%{_prefix}/lib/libiberty.* \
+       %{buildroot}%{_infodir} \
+       %{buildroot}%{_datadir}/locale
 
 
 %files
-%license COPYING
+%license COPYING COPYING3
 %{_bindir}/%{cross_target}-*
 %dir %{_prefix}/%{cross_target}
 %dir %{_prefix}/%{cross_target}/bin
@@ -85,6 +82,9 @@ rm -rf %{buildroot}%{_infodir} %{buildroot}%{_datadir}/locale
 
 
 %changelog
+* Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.47^20261201git214c8f25-1
+- Upgrade to AmigaPorts binutils 2.47 at tag m68k-amigaos-gcc-v16.2-rc27.
+
 * Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.14^20151128git2a89d7fe-1
 - Switch default to adtools binutils 2.14 and support --with=2_9_1 for 2.9.1.
 

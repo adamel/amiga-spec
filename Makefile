@@ -38,12 +38,8 @@ NETINC_SRC = SOURCES/amiga-netinclude-${RC_TAG}.tar.gz
 NDK_URL = https://aminet.net/dev/misc/NDK3.2.lha
 NDK_SRC = SOURCES/NDK3.2.lha
 NDK_SRPM := $(call srpm_for,SPECS/amigaos-m68k-ndk.spec)
-BINUTILS_GIT = 557adb953723c1b56b2ac7d9a3d374d52ba1a3aa
-BINUTILS_URL = https://github.com/adtools/amigaos-binutils-2.14/archive/${BINUTILS_GIT}/amigaos-binutils-2.14-${BINUTILS_GIT}.tar.gz
-BINUTILS_SRC = SOURCES/amigaos-binutils-2.14-${BINUTILS_GIT}.tar.gz
-BINUTILS_291_GIT = 6c305f791194ccdddfc6850b08046e5701411b2b
-BINUTILS_291_URL = https://github.com/adtools/amigaos-binutils-2.9.1/archive/${BINUTILS_291_GIT}/amigaos-binutils-2.9.1-${BINUTILS_291_GIT}.tar.gz
-BINUTILS_291_SRC = SOURCES/amigaos-binutils-2.9.1-${BINUTILS_291_GIT}.tar.gz
+BINUTILS_URL = https://github.com/AmigaPorts/binutils-gdb/archive/refs/tags/${RC_TAG}/binutils-gdb-${RC_TAG}.tar.gz
+BINUTILS_SRC = SOURCES/binutils-gdb-${RC_TAG}.tar.gz
 BINUTILS_SRPM := $(call srpm_for,SPECS/amigaos-m68k-binutils.spec)
 GCC_GIT = 75a558d4cf5561d7db8c3be1280fb9e816f2a41c
 GCC_URL = https://github.com/adtools/amigaos-gcc-2.95.3/archive/${GCC_GIT}/amigaos-gcc-2.95.3-${GCC_GIT}.tar.gz
@@ -72,7 +68,6 @@ SOURCES = \
 	${NETINC_SRC} \
 	${NDK_SRC} \
 	${BINUTILS_SRC} \
-	${BINUTILS_291_SRC} \
 	${GCC_SRC} \
 	${LIBNIX_SRC} \
 	${CLIB2_SRC} \
@@ -190,9 +185,6 @@ $(NDK_SRC):
 
 $(BINUTILS_SRC):
 	wget $(BINUTILS_URL) -O $@
-
-$(BINUTILS_291_SRC):
-	wget $(BINUTILS_291_URL) -O $@
 
 $(GCC_SRC):
 	wget $(GCC_URL) -O $@

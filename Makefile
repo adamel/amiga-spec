@@ -31,7 +31,12 @@ SFDC_SRPM := $(call srpm_for,SPECS/sfdc.spec)
 LHA_URL = https://github.com/AmigaPorts/lha/archive/refs/tags/${RC_TAG}/lha-${RC_TAG}.tar.gz
 LHA_SRC = SOURCES/lha-${RC_TAG}.tar.gz
 LHA_SRPM := $(call srpm_for,SPECS/lha.spec)
-NDK_SRC = SOURCES/NDK39.lha
+AGCC_URL = https://github.com/AmigaPorts/m68k-amigaos-gcc/archive/refs/tags/${AGCC_TAG}/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
+AGCC_SRC = SOURCES/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
+NETINC_URL = https://github.com/AmigaPorts/amiga-netinclude/archive/refs/tags/${RC_TAG}/amiga-netinclude-${RC_TAG}.tar.gz
+NETINC_SRC = SOURCES/amiga-netinclude-${RC_TAG}.tar.gz
+NDK_URL = https://aminet.net/dev/misc/NDK3.2.lha
+NDK_SRC = SOURCES/NDK3.2.lha
 NDK_SRPM := $(call srpm_for,SPECS/amigaos-m68k-ndk.spec)
 BINUTILS_GIT = 557adb953723c1b56b2ac7d9a3d374d52ba1a3aa
 BINUTILS_URL = https://github.com/adtools/amigaos-binutils-2.14/archive/${BINUTILS_GIT}/amigaos-binutils-2.14-${BINUTILS_GIT}.tar.gz
@@ -63,6 +68,8 @@ SOURCES = \
 	${FLEXCAT_SRC} \
 	${SFDC_SRC} \
 	${LHA_SRC} \
+	${AGCC_SRC} \
+	${NETINC_SRC} \
 	${NDK_SRC} \
 	${BINUTILS_SRC} \
 	${BINUTILS_291_SRC} \
@@ -171,6 +178,15 @@ $(SFDC_SRC):
 
 $(LHA_SRC):
 	wget $(LHA_URL) -O $@
+
+$(AGCC_SRC):
+	wget $(AGCC_URL) -O $@
+
+$(NETINC_SRC):
+	wget $(NETINC_URL) -O $@
+
+$(NDK_SRC):
+	wget $(NDK_URL) -O $@
 
 $(BINUTILS_SRC):
 	wget $(BINUTILS_URL) -O $@

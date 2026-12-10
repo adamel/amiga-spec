@@ -1,4 +1,4 @@
-%global upstream_tag V1_215
+%global rc_tag m68k-amigaos-gcc-v16.2-rc27
 %global cross_target m68k-amigaos
 %global sdk_root %{_prefix}/%{cross_target}
 
@@ -7,31 +7,34 @@
 %global __os_install_post %{nil}
 
 Name:           amigaos-m68k-clib2
-Version:        1.215
+Version:        1.215^20261128git159c2f9f
 Release:        1%{?dist}
 Summary:        AmigaOS m68k clib2 ISO C runtime library and headers
 License:        BSD-3-Clause
-URL:            https://github.com/adtools/clib2
-Source0:        https://github.com/adtools/clib2/archive/%{upstream_tag}/clib2-%{upstream_tag}.tar.gz
+URL:            https://github.com/AmigaPorts/clib2
+Source0:        https://github.com/AmigaPorts/clib2/archive/refs/tags/%{rc_tag}/clib2-%{rc_tag}.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  amigaos-m68k-binutils
-BuildRequires:  amigaos-m68k-gcc
-BuildRequires:  amigaos-m68k-ndk
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261201git214c8f25
+BuildRequires:  amigaos-m68k-gcc >= 16.2.1b^20261202gitcb2239b7
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2
+BuildRequires:  amigaos-m68k-newlib >= 4.6.0^20261202gitc65ead63
 BuildRequires:  make
 
-Requires:       amigaos-m68k-ndk
+Requires:       amigaos-m68k-ndk >= 1:3.2
+Requires:       amigaos-m68k-newlib >= 4.6.0^20261202gitc65ead63
 
 %description
-clib2 is a portable, ISO C99-compliant runtime library for AmigaOS m68k
-programs compiled with GCC (-mcrt=clib2).
+AmigaPorts clib2 ISO C runtime library for AmigaOS m68k programs compiled
+with GCC (-mcrt=clib2, %{rc_tag}).
 
 
 %prep
-%autosetup -n clib2-1_215
+%autosetup -n clib2-%{rc_tag}
 
 
 %build
+find library -name 'lib*.a' -delete
 # clib2's GNUmakefile.68k uses recursive sub-makes and is not parallel-safe.
 make -C library -f GNUmakefile.68k
 
@@ -52,5 +55,9 @@ cp -a library/lib/. %{buildroot}%{sdk_root}/clib2/lib/
 
 
 %changelog
+* Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1.215^20261128git159c2f9f-1
+- Upgrade to AmigaPorts/clib2 at tag m68k-amigaos-gcc-v16.2-rc27.
+- Depend on newlib so #include_next finds the sys-include headers.
+
 * Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1.209^20161205git053a61fc-1
 - Initial RPM packaging of clib2 for m68k-amigaos (-mcrt=clib2).

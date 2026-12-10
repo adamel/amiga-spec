@@ -1,6 +1,4 @@
-%global gitdate 20181209
-%global gitrev e7bfc563a4dda18c2c0d9dd95f863a3bb6c2a356
-%global gitshort e7bfc563
+%global rc_tag m68k-amigaos-gcc-v16.2-rc27
 %global cross_target m68k-amigaos
 %global sdk_root %{_prefix}/%{cross_target}
 
@@ -9,79 +7,76 @@
 %global __os_install_post %{nil}
 
 Name:           amigaos-m68k-libnix
-Version:        2.2^%{gitdate}git%{gitshort}
+Version:        4^20261202git380f42f5
 Release:        1%{?dist}
-Summary:        AmigaOS m68k libnix C runtime library and headers
+Summary:        AmigaOS m68k libnix 4 C runtime library and headers
 License:        GPL-2.0-or-later
-URL:            https://github.com/adtools/libnix
-Source0:        https://github.com/adtools/libnix/archive/%{gitrev}/libnix-%{gitrev}.tar.gz
-Source1:        http://downloads.sf.net/project/amiga/ixemul.library/48.2/ixemul-src.lha
-Source2:        ftp://ftp.exotica.org.uk/mirrors/geekgadgets/amiga/m68k/snapshots/990529/bin/libamiga-bin.tgz
+URL:            https://github.com/AmigaPorts/libnix
+Source0:        https://github.com/AmigaPorts/libnix/archive/refs/tags/%{rc_tag}/libnix-%{rc_tag}.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  amigaos-m68k-binutils
-BuildRequires:  amigaos-m68k-gcc
-BuildRequires:  amigaos-m68k-ndk
-BuildRequires:  bsdtar
-BuildRequires:  gcc
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261201git214c8f25
+BuildRequires:  amigaos-m68k-gcc >= 16.2.1b^20261202gitcb2239b7
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2
+BuildRequires:  amigaos-m68k-newlib >= 4.6.0^20261202gitc65ead63
 BuildRequires:  make
+BuildRequires:  rsync
+BuildRequires:  sfdc >= 1.15^20261128git928c5b03
 
-Requires:       amigaos-m68k-ndk
+Requires:       amigaos-m68k-ndk >= 1:3.2
+Requires:       amigaos-m68k-newlib >= 4.6.0^20261202gitc65ead63
 
 %description
-libnix is a standalone ANSI C runtime library for AmigaOS m68k programs
-compiled with GCC (-noixemul), packaged together with its C headers and
-libamiga link libraries.
+AmigaPorts libnix 4 standalone ANSI C runtime library for AmigaOS m68k
+programs compiled with GCC (-mcrt=nix20 / -noixemul / -mcrt=nix13),
+including libamiga, libm, and libsocket (%{rc_tag}).
 
 
 %prep
-%autosetup -n libnix-%{gitrev}
-mkdir -p _ixemul _libamiga
-bsdtar -xf %{SOURCE1} -C _ixemul
-tar -xzf %{SOURCE2} -C _libamiga
+%autosetup -n libnix-%{rc_tag}
 
 
 %build
-# Stage C headers locally so m68k-amigaos-gcc can build libnix before install.
-mkdir -p _include _build
-cp -a _ixemul/*/include/. _include/
-cp -p sources/headers/stabs.h _include/
-
+mkdir -p _build
 SRCDIR="$PWD"
-INCDIR="$PWD/_include"
-cd _build
 unset CFLAGS CXXFLAGS LDFLAGS
-CFLAGS="-O2 -std=gnu89 -Wno-implicit-int" "$SRCDIR/configure" \
-    --prefix=%{sdk_root}/libnix \
-    --target=%{cross_target}
-
-make \
-    CC="%{cross_target}-gcc -isystem $INCDIR" \
-    CPP="%{cross_target}-gcc -isystem $INCDIR -E" \
-    AR=%{cross_target}-ar \
-    AS=%{cross_target}-as \
-    RANLIB=%{cross_target}-ranlib \
-    LD=%{cross_target}-ld
+CFLAGS="-Os -DIXPATHS" \
+make -C _build \
+    -f "$SRCDIR/Makefile.m68k-amigaos" \
+    root="$SRCDIR" \
+    PREFIX=%{_prefix} \
+    SFDC=sfdc \
+    SFD_DIR=%{sdk_root}/ndk/lib/sfd \
+    all
 
 
 %install
-make -C _build install \
-    prefix=%{buildroot}%{sdk_root}/libnix \
-    exec_prefix=%{buildroot}%{sdk_root}/libnix
-
-install -d -m 0755 %{buildroot}%{sdk_root}/libnix/include
-cp -a _include/. %{buildroot}%{sdk_root}/libnix/include/
-cp -a _libamiga/lib/. %{buildroot}%{sdk_root}/libnix/lib/
-
-# Remove empty doc directories created by installdirs.
-rmdir %{buildroot}%{sdk_root}/libnix/info %{buildroot}%{sdk_root}/libnix/guide 2>/dev/null || :
+SRCDIR="$PWD"
+install -d -m 0755 \
+    %{buildroot}%{_bindir} \
+    %{buildroot}%{sdk_root}/libnix/include \
+    %{buildroot}%{sdk_root}/libnix/lib \
+    %{buildroot}%{sdk_root}/lib
+make -C _build \
+    -f "$SRCDIR/Makefile.m68k-amigaos" \
+    root="$SRCDIR" \
+    PREFIX=%{buildroot}%{_prefix} \
+    SFDC=sfdc \
+    SFD_DIR=%{sdk_root}/ndk/lib/sfd \
+    install
+rsync -a --no-group sources/headers/ %{buildroot}%{sdk_root}/libnix/include/
 
 
 %files
-%doc README.md
+%{_bindir}/mkstub
 %{sdk_root}/libnix/
+%{sdk_root}/lib/
 
 
 %changelog
-* Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.2^20170427git7ab6f718-1
-- Initial RPM packaging of libnix, C headers, and libamiga for m68k-amigaos.
+* Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 4^20261202git380f42f5-1
+- Upgrade to AmigaPorts libnix 4 at tag m68k-amigaos-gcc-v16.2-rc27.
+- Package the mkstub helper installed to %{_bindir}.
+
+* Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.2^20181209gite7bfc563-1
+- Initial RPM packaging.

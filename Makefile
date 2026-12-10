@@ -28,6 +28,9 @@ AMITOOLS_SRPM := $(call srpm_for,SPECS/amitools.spec)
 SFDC_URL = https://github.com/AmigaPorts/sfdc/archive/refs/tags/${RC_TAG}/sfdc-${RC_TAG}.tar.gz
 SFDC_SRC = SOURCES/sfdc-${RC_TAG}.tar.gz
 SFDC_SRPM := $(call srpm_for,SPECS/sfdc.spec)
+LHA_URL = https://github.com/AmigaPorts/lha/archive/refs/tags/${RC_TAG}/lha-${RC_TAG}.tar.gz
+LHA_SRC = SOURCES/lha-${RC_TAG}.tar.gz
+LHA_SRPM := $(call srpm_for,SPECS/lha.spec)
 NDK_SRC = SOURCES/NDK39.lha
 NDK_SRPM := $(call srpm_for,SPECS/amigaos-m68k-ndk.spec)
 BINUTILS_GIT = 557adb953723c1b56b2ac7d9a3d374d52ba1a3aa
@@ -59,6 +62,7 @@ SOURCES = \
 	${FD2SFD_SRC} \
 	${FLEXCAT_SRC} \
 	${SFDC_SRC} \
+	${LHA_SRC} \
 	${NDK_SRC} \
 	${BINUTILS_SRC} \
 	${BINUTILS_291_SRC} \
@@ -70,6 +74,7 @@ SOURCES = \
 SRPMS = \
 	${FLEXCAT_SRPM} \
 	${SFDC_SRPM} \
+	${LHA_SRPM} \
 	${FD2PRAGMA_SRPM} \
 	${FD2SFD_SRPM} \
 	${NDK_SRPM} \
@@ -116,6 +121,9 @@ ${AMITOOLS_SRPM}: SPECS/amitools.spec verified.stamp
 ${SFDC_SRPM}: SPECS/sfdc.spec verified.stamp
 	${RPMBUILD} -bs $<
 
+${LHA_SRPM}: SPECS/lha.spec verified.stamp
+	${RPMBUILD} -bs $<
+
 ${FD2PRAGMA_SRPM}: SPECS/fd2pragma.spec verified.stamp
 	${RPMBUILD} -bs $<
 
@@ -160,6 +168,9 @@ $(AMITOOLS_SRC):
 
 $(SFDC_SRC):
 	wget $(SFDC_URL) -O $@
+
+$(LHA_SRC):
+	wget $(LHA_URL) -O $@
 
 $(BINUTILS_SRC):
 	wget $(BINUTILS_URL) -O $@

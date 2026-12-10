@@ -1,138 +1,111 @@
-%global gitdate 20200724
-%global gitrev 75a558d4cf5561d7db8c3be1280fb9e816f2a41c
-%global gitshort 75a558d4
-%global gcc_ver 2.95.3
+%global gcc_ver 16.2.1b
+%global gcc_snap 20261202gitcb2239b7
+%global gcc_major 16
+%global rc_tag m68k-amigaos-gcc-v16.2-rc27
 %global cross_target m68k-amigaos
 %global _lto_cflags %{nil}
 
-# Do not strip static archives, as they are in Amiga format.
+# Do not strip target static archives, as they are in Amiga hunk format.
 %global __os_install_post %{_rpmconfigdir}/brp-compress \
     %{_rpmconfigdir}/brp-strip %{__strip} \
     %{_rpmconfigdir}/brp-strip-comment-note %{__strip} %{__objdump} \
     %{nil}
 
 Name:           amigaos-m68k-gcc
-Version:        %{gcc_ver}^%{gitdate}git%{gitshort}
+Version:        %{gcc_ver}^%{gcc_snap}
 Release:        1%{?dist}
 Summary:        Cross-compiler GCC for AmigaOS m68k
-License:        GPL-2.0-or-later
-URL:            https://github.com/adtools/amigaos-gcc-%{gcc_ver}
-Source0:        https://github.com/adtools/amigaos-gcc-%{gcc_ver}/archive/%{gitrev}/amigaos-gcc-%{gcc_ver}-%{gitrev}.tar.gz
+License:        GPL-3.0-or-later
+URL:            https://github.com/AmigaPorts/gcc
+Source0:        https://github.com/AmigaPorts/gcc/archive/refs/tags/%{rc_tag}/gcc-%{rc_tag}.tar.gz
+Source1:        https://github.com/AmigaPorts/newlib-cygwin/archive/refs/tags/%{rc_tag}/newlib-cygwin-%{rc_tag}.tar.gz
 
-BuildRequires:  amigaos-m68k-binutils
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261201git214c8f25
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2
+BuildRequires:  bison
+BuildRequires:  flex
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
+BuildRequires:  gmp-devel
+BuildRequires:  libmpc-devel
 BuildRequires:  make
+BuildRequires:  mpfr-devel
+BuildRequires:  rsync
 
-Requires:       amigaos-m68k-binutils
+Requires:       amigaos-m68k-binutils >= 2.47^20261201git214c8f25
 
 %description
-Cross-compiling GNU Compiler Collection (GCC %{gcc_ver}) targeting AmigaOS
-on Motorola 680x0 (m68k).
+Cross-compiling GNU Compiler Collection (GCC %{gcc_ver}, AmigaPorts %{rc_tag})
+targeting AmigaOS on Motorola 680x0 (m68k).
 
 
 %prep
-%autosetup -n amigaos-gcc-%{gcc_ver}-%{gitrev} -p1
-%ifarch x86_64
-# Support x86_64 as build/host.
-sed -i -e 's/i\[34567\]86-\*-linux-gnu\*/i[34567]86-*-linux-gnu*|%{_arch}-*-linux-gnu*/' gcc/configure
-mkdir -p gcc/config/%{_arch}
-cat <<EOF > gcc/config/%{_arch}/xm-%{_arch}.h
-#ifndef %{_arch}
-#define %{_arch}
-#endif
-
-#define FALSE 0
-#define TRUE 1
-
-#define HOST_BITS_PER_CHAR 8
-#define HOST_BITS_PER_SHORT 16
-#define HOST_BITS_PER_INT 32
-#define HOST_BITS_PER_LONG 64
-#define HOST_BITS_PER_LONGLONG 64
-
-#define SUCCESS_EXIT_CODE 0
-#define FATAL_EXIT_CODE 33
-
-#include "tm.h"
-EOF
-%endif
+%autosetup -n gcc-%{rc_tag} -p1
+mkdir -p _newlib _headers
+tar -xzf %{SOURCE1} -C _newlib
+NL="$(echo _newlib/newlib-cygwin-*)"
+rsync -a --no-group "$NL/newlib/libc/include/" _headers/
+rsync -a --no-group "$NL/newlib/libc/sys/amigaos/include/" _headers/
 
 
 %build
-# The same CFLAGS are used when compiling for target (e.g. SYSCALLS.c.X), so
-# keep CFLAGS compatible with GCC 2.95.3 and pass host GCC 14 / PIE / 64-bit
-# float-emulation flags via CC.
-export CC="gcc -fPIE -DREAL_ARITHMETIC -std=gnu89 -fcommon -Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-pointer-types -Wno-int-conversion"
-export CFLAGS="-O2 -g -pipe -Wall"
-export CXXFLAGS="-O2 -g -pipe -Wall"
-%configure \
-    --target=%{cross_target} --program-prefix=%{cross_target}- \
-    --enable-languages=c,c++ --enable-version-specific-runtime-libs
-# Build libiberty, generated headers/toplev.o, then compilers in parallel,
-# then libgcc sequentially to avoid GCC 2.95.3's cc1plus vs libgcc2.a race.
-%make_build all-libiberty CC="$CC"
-make -C gcc CC="$CC" CFLAGS="$CFLAGS" toplev.o
-%make_build -C gcc CC="$CC" CFLAGS="$CFLAGS" cc1 cc1plus
-make all-gcc CC="$CC" MAKEINFO=true CFLAGS_FOR_TARGET=-noixemul
+mkdir -p _build
+cd _build
+OPT_FLAGS="$(echo '%{optflags}' | sed 's/-Werror=format-security//g')"
+CFLAGS="$OPT_FLAGS" CXXFLAGS="$OPT_FLAGS" ../configure \
+    --prefix=%{_prefix} \
+    --libdir=%{_libdir} \
+    --libexecdir=%{_libexecdir} \
+    --mandir=%{_mandir} \
+    --infodir=%{_infodir} \
+    --target=%{cross_target} \
+    --program-prefix=%{cross_target}- \
+    --enable-languages=c,c++ \
+    --enable-version-specific-runtime-libs \
+    --with-gcc-major-version-only \
+    --without-headers \
+    --without-zstd \
+    --disable-nls \
+    --disable-shared \
+    --disable-libssp \
+    --disable-libquadmath \
+    --disable-libcc1 \
+    --disable-wchar_t \
+    --disable-libstdcxx-filesystem-ts \
+    --enable-clocale=generic \
+    --enable-threads=amigaos \
+    --disable-werror
+%make_build all-gcc all-target-libgcc CFLAGS_FOR_TARGET="-g -O2 -isystem $PWD/../_headers" MAKEINFO=true
 
 
 %install
-# DESTDIR is not supported by GCC 2.95.3; pass explicit install dirs.
-make install-gcc \
-    prefix=%{buildroot}%{_prefix} \
-    exec_prefix=%{buildroot}%{_exec_prefix} \
-    bindir=%{buildroot}%{_bindir} \
-    libdir=%{buildroot}%{_libdir} \
-    includedir=%{buildroot}%{_includedir} \
-    mandir=%{buildroot}%{_mandir} \
-    infodir=%{buildroot}%{_infodir} \
-    datadir=%{buildroot}%{_datadir}
+make -C _build install-gcc install-target-libgcc DESTDIR=%{buildroot} MAKEINFO=true
 
-# Remove files that conflict with binutils or native gcc.
-rm -f %{buildroot}%{_bindir}/%{cross_target}-c++filt \
-      %{buildroot}%{_libdir}/libiberty.a
-rm -rf %{buildroot}%{_infodir}
+# Remove staged bootstrap headers (owned by amigaos-m68k-newlib) and files that conflict with binutils/native gcc.
+rm -rf %{buildroot}%{_prefix}/%{cross_target}/sys-include \
+       %{buildroot}%{_infodir} \
+       %{buildroot}%{_datadir}/gcc-%{gcc_major} \
+       %{buildroot}%{_datadir}/locale \
+       %{buildroot}%{_mandir}/man7 \
+       %{buildroot}%{_libdir}/libiberty.a
 
 
 %files
-%license COPYING
-%{_bindir}/%{cross_target}-c++
-%{_bindir}/%{cross_target}-cpp
-%{_bindir}/%{cross_target}-g++
-%{_bindir}/%{cross_target}-gcc
-%{_bindir}/%{cross_target}-gcov
-%{_bindir}/%{cross_target}-protoize
-%{_bindir}/%{cross_target}-unprotoize
-%dir %{_libdir}/gcc-lib
-%dir %{_libdir}/gcc-lib/%{cross_target}
-%dir %{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/SYSCALLS.c.X
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/cc1
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/cc1plus
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/collect2
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/cpp0
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libgcc.a
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/specs
-%dir %{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/include
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/include/README
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/include/*.h
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/include/exception
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/include/new
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/include/typeinfo
-%dir %{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libb
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libb/libgcc.a
-%dir %{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libb/libm020
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libb/libm020/libgcc.a
-%dir %{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libb32
-%dir %{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libb32/libm020
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libb32/libm020/libgcc.a
-%dir %{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libm020
-%{_libdir}/gcc-lib/%{cross_target}/%{gcc_ver}/libm020/libgcc.a
+%license COPYING COPYING3
+%{_bindir}/%{cross_target}-*
+%dir %{_libdir}/gcc
+%dir %{_libdir}/gcc/%{cross_target}
+%{_libdir}/gcc/%{cross_target}/%{gcc_major}/
+%dir %{_libexecdir}/gcc
+%dir %{_libexecdir}/gcc/%{cross_target}
+%{_libexecdir}/gcc/%{cross_target}/%{gcc_major}/
 %{_mandir}/man1/%{cross_target}-*.1*
 
 
 %changelog
+* Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261202gitcb2239b7-1
+- Upgrade to AmigaPorts GCC 16.2 at tag m68k-amigaos-gcc-v16.2-rc27.
+
 * Sun Dec 06 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.95.3^20170520giteef13d1a-3
 - Prototype amigaos_function_arg() in amigaos.h to prevent 64-bit rtx truncation.
 

@@ -13,3 +13,4 @@ bbd8ead632204307d5e5f14299fea157687014b94a79e845dc00ce9f6c92ba8d  SOURCES/amiga-
 e1719a0525aefe5311a4376caf008548ec7f42e5a52e1dc09e436d6848cce1c7  SOURCES/binutils-gdb-m68k-amigaos-gcc-v16.2-rc27.tar.gz
 b2ce6afe5f53debae1c70c95583f88dace2b4abd770352a0f053aa1a436c12e5  SOURCES/gcc-m68k-amigaos-gcc-v16.2-rc27.tar.gz
 eecdaae033e58e347e8979fba2f8c86e04843913f4bf5f0d4eb2e8cf1411b792  SOURCES/newlib-cygwin-m68k-amigaos-gcc-v16.2-rc27.tar.gz
+5a4341e4d75dbfeb4a55167becb052fbe33d6e8cc067c4bca21a35c6623960c3  SOURCES/ixemul-80.2-m68k.lha

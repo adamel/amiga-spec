@@ -53,6 +53,9 @@ LIBNIX_SRPM := $(call srpm_for,SPECS/amigaos-m68k-libnix.spec)
 CLIB2_URL = https://github.com/AmigaPorts/clib2/archive/refs/tags/${RC_TAG}/clib2-${RC_TAG}.tar.gz
 CLIB2_SRC = SOURCES/clib2-${RC_TAG}.tar.gz
 CLIB2_SRPM := $(call srpm_for,SPECS/amigaos-m68k-clib2.spec)
+IXEMUL_URL = https://aminet.net/dev/lib/ixemul-80.2-m68k.lha
+IXEMUL_SRC = SOURCES/ixemul-80.2-m68k.lha
+IXEMUL_SRPM := $(call srpm_for,SPECS/amigaos-m68k-ixemul.spec)
 CROSS_URL = https://github.com/cahirwpz/amigaos-cross-toolchain/archive/7366ec9c00288a66baed6ad1d29f8efc554ab507/amigaos-cross-toolchain-7366ec9c00288a66baed6ad1d29f8efc554ab507.tar.gz
 CROSS_SRC = SOURCES/amigaos-cross-toolchain-7366ec9c00288a66baed6ad1d29f8efc554ab507.tar.gz
 CROSS_SRPM := $(call srpm_for,SPECS/amigaos-cross-toolchain.spec)
@@ -72,6 +75,7 @@ SOURCES = \
 	${NEWLIB_SRC} \
 	${LIBNIX_SRC} \
 	${CLIB2_SRC} \
+	${IXEMUL_SRC} \
 	${CROSS_SRC}
 
 SRPMS = \
@@ -85,7 +89,8 @@ SRPMS = \
 	${GCC_SRPM} \
 	${NEWLIB_SRPM} \
 	${LIBNIX_SRPM} \
-	${CLIB2_SRPM}
+	${CLIB2_SRPM} \
+	${IXEMUL_SRPM}
 
 all: verified.stamp
 	@echo "All sources are downloaded, you can now run make build or make mockbuild"
@@ -152,6 +157,9 @@ ${LIBNIX_SRPM}: SPECS/amigaos-m68k-libnix.spec verified.stamp
 ${CLIB2_SRPM}: SPECS/amigaos-m68k-clib2.spec verified.stamp
 	${RPMBUILD} -bs $<
 
+${IXEMUL_SRPM}: SPECS/amigaos-m68k-ixemul.spec verified.stamp
+	${RPMBUILD} -bs $<
+
 ${CROSS_SRPM}: SPECS/amigaos-cross-toolchain.spec verified.stamp
 	${RPMBUILD} -bs $<
 
@@ -202,6 +210,9 @@ $(LIBNIX_SRC):
 
 $(CLIB2_SRC):
 	wget $(CLIB2_URL) -O $@
+
+$(IXEMUL_SRC):
+	wget $(IXEMUL_URL) -O $@
 
 $(CROSS_SRC):
 	wget $(CROSS_URL) -O $@

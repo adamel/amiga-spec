@@ -1,0 +1,11 @@
+*~
+verified.stamp
+/BUILD/
+/BUILDROOT/
+/RPMS/
+/SRPMS/
+/mock-results/
+/SOURCES/*.tar.gz
+/SOURCES/*.tgz
+/SOURCES/*.lha
+/tests/out/

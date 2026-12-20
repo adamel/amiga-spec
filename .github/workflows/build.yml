@@ -1,0 +1,60 @@
+name: Build RPMs
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'SPECS/**'
+      - 'SOURCES/**'
+      - 'sources.sha256'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/build-arch.yml'
+      - '.github/workflows/build-rpm.yml'
+  workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: 'Force rebuild even if spec file is unchanged'
+        required: false
+        default: true
+        type: boolean
+      packages:
+        description: 'Comma-separated packages to force-rebuild (or "all")'
+        required: false
+        default: 'all'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-rpms-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  el10-x86_64_v2:
+    name: EL10 x86_64_v2
+    uses: ./.github/workflows/build-arch.yml
+    with:
+      runner: ubuntu-24.04
+      docker_platform: linux/amd64/v2
+      mock_root: alma+epel-10-x86_64_v2
+      dist_tag: el10-x86_64_v2
+      release_tag: pre-el10-x86_64_v2
+      release_title: 'EL10 x86_64_v2 RPMs'
+      force_rebuild: ${{ github.event_name == 'workflow_dispatch' && inputs.force_rebuild }}
+      force_packages: ${{ github.event_name == 'workflow_dispatch' && inputs.packages || 'all' }}
+      publish_release: ${{ github.ref == 'refs/heads/main' }}
+
+  el10-aarch64:
+    name: EL10 aarch64
+    uses: ./.github/workflows/build-arch.yml
+    with:
+      runner: ubuntu-24.04-arm
+      docker_platform: linux/arm64
+      mock_root: alma+epel-10-aarch64
+      dist_tag: el10-aarch64
+      release_tag: pre-el10-aarch64
+      release_title: 'EL10 aarch64 RPMs'
+      force_rebuild: ${{ github.event_name == 'workflow_dispatch' && inputs.force_rebuild }}
+      force_packages: ${{ github.event_name == 'workflow_dispatch' && inputs.packages || 'all' }}
+      publish_release: ${{ github.ref == 'refs/heads/main' }}

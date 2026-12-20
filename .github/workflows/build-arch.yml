@@ -1,0 +1,303 @@
+name: Build Arch RPMs
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: 'GitHub Actions runner label'
+        required: true
+        type: string
+      docker_platform:
+        description: 'Docker platform (e.g. linux/amd64/v2 or linux/arm64)'
+        required: true
+        type: string
+      mock_root:
+        description: 'Mock chroot config name (e.g. alma+epel-10-x86_64_v2)'
+        required: true
+        type: string
+      dist_tag:
+        description: 'Target distribution/arch identifier'
+        required: true
+        type: string
+      release_tag:
+        description: 'Rolling GitHub Release tag for this arch'
+        required: true
+        type: string
+      release_title:
+        description: 'GitHub Release title for this arch'
+        required: true
+        type: string
+      force_rebuild:
+        description: 'Force rebuild even if spec file is unchanged'
+        required: false
+        default: false
+        type: boolean
+      force_packages:
+        description: 'Comma-separated packages to force-rebuild (or "all")'
+        required: false
+        default: 'all'
+        type: string
+      publish_release:
+        description: 'Publish rebuilt RPMs to the rolling GitHub Release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    name: Prepare release store & mock cache
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 20
+    outputs:
+      mock_cache_key: ${{ steps.mock-key.outputs.key }}
+    steps:
+      - name: Ensure rolling GitHub Release exists
+        if: inputs.publish_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.release_tag }}
+          TITLE: ${{ inputs.release_title }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --target "${{ github.sha }}" \
+              --prerelease \
+              --title "$TITLE" \
+              --notes "Automated ${TITLE} builds and persistent fallback cache."
+          fi
+
+      - name: Compute weekly mock cache key
+        id: mock-key
+        env:
+          MOCK_ROOT: ${{ inputs.mock_root }}
+        run: echo "key=mock-cache-${MOCK_ROOT}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore mock root cache
+        id: mock-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: mock-cache
+          key: ${{ steps.mock-key.outputs.key }}
+
+      - name: Warm mock root cache in AlmaLinux 10 container
+        if: steps.mock-cache.outputs.cache-hit != 'true'
+        env:
+          DOCKER_PLATFORM: ${{ inputs.docker_platform }}
+          MOCK_ROOT: ${{ inputs.mock_root }}
+        run: |
+          mkdir -p mock-cache
+          docker run --rm --privileged --platform="$DOCKER_PLATFORM" \
+            -v "$PWD/mock-cache:/var/cache/mock" \
+            -e MOCK_ROOT="$MOCK_ROOT" \
+            quay.io/almalinuxorg/10-base:latest \
+            bash -euo pipefail -c '
+              dnf install -y --setopt=install_weak_deps=False epel-release
+              dnf install -y --setopt=install_weak_deps=False mock mock-core-configs
+              mock -r "$MOCK_ROOT" --isolation=simple --no-bootstrap-chroot --init
+              rm -rf /var/cache/mock/*/dnf_cache /var/cache/mock/*/yum_cache
+            '
+          sudo chown -R "$(id -u):$(id -g)" mock-cache
+
+      - name: Save mock root cache
+        if: steps.mock-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: mock-cache
+          key: ${{ steps.mock-key.outputs.key }}
+
+  # Stage 1: Independent packages (run in parallel)
+  flexcat:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: flexcat
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  sfdc:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: sfdc
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  lha:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: lha
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  fd2pragma:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: fd2pragma
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  fd2sfd:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: fd2sfd
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  amigaos-m68k-binutils:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-binutils
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+      free_disk: true
+
+  # Stage 2: Packages depending on Stage 1
+  amigaos-m68k-ndk:
+    needs: [prepare, fd2sfd, lha, sfdc]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-ndk
+      deps: fd2sfd,lha,sfdc
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  amigaos-m68k-ixemul:
+    needs: [prepare, amigaos-m68k-binutils, lha]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-ixemul
+      deps: amigaos-m68k-binutils,lha
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  # Stage 3: Cross-compiler
+  amigaos-m68k-gcc:
+    needs: [prepare, amigaos-m68k-binutils, amigaos-m68k-ndk]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-gcc
+      deps: amigaos-m68k-binutils,amigaos-m68k-ndk
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+      free_disk: true
+
+  # Stage 4: Default C runtime
+  amigaos-m68k-newlib:
+    needs: [prepare, amigaos-m68k-binutils, amigaos-m68k-ndk, amigaos-m68k-gcc]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-newlib
+      deps: amigaos-m68k-binutils,amigaos-m68k-ndk,amigaos-m68k-gcc
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  # Stage 5: libnix 4 and clib2 (run in parallel)
+  amigaos-m68k-libnix:
+    needs: [prepare, amigaos-m68k-binutils, amigaos-m68k-ndk, amigaos-m68k-gcc, amigaos-m68k-newlib, sfdc]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-libnix
+      deps: amigaos-m68k-binutils,amigaos-m68k-ndk,amigaos-m68k-gcc,amigaos-m68k-newlib,sfdc
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  amigaos-m68k-clib2:
+    needs: [prepare, amigaos-m68k-binutils, amigaos-m68k-ndk, amigaos-m68k-gcc, amigaos-m68k-newlib]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-clib2
+      deps: amigaos-m68k-binutils,amigaos-m68k-ndk,amigaos-m68k-gcc,amigaos-m68k-newlib
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}

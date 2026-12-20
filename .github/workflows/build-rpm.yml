@@ -1,0 +1,390 @@
+name: Build Single RPM
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: 'Spec basename (without .spec)'
+        required: true
+        type: string
+      deps:
+        description: 'Comma-separated upstream package names to install before building'
+        required: false
+        default: ''
+        type: string
+      release_tag:
+        description: 'Rolling GitHub Release tag used as persistent fallback store'
+        required: true
+        type: string
+      dist_tag:
+        description: 'Target distribution/arch identifier for cache keys'
+        required: true
+        type: string
+      runner:
+        description: 'GitHub Actions runner label (e.g. ubuntu-24.04 or ubuntu-24.04-arm)'
+        required: true
+        type: string
+      docker_platform:
+        description: 'Docker platform (e.g. linux/amd64/v2 or linux/arm64)'
+        required: true
+        type: string
+      mock_root:
+        description: 'Mock chroot configuration name (e.g. alma+epel-10-x86_64_v2)'
+        required: true
+        type: string
+      mock_cache_key:
+        description: 'Actions cache key for pre-warmed /var/cache/mock'
+        required: true
+        type: string
+      force_rebuild:
+        description: 'Force rebuild even if spec file is unchanged'
+        required: false
+        default: false
+        type: boolean
+      force_packages:
+        description: 'Comma-separated packages to force-rebuild, or "all"'
+        required: false
+        default: 'all'
+        type: string
+      free_disk:
+        description: 'Free extra runner disk space before building large packages'
+        required: false
+        default: false
+        type: boolean
+      publish_release:
+        description: 'Upload rebuilt RPMs and manifest to the rolling GitHub Release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ inputs.package }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        env:
+          GIT_DEFAULT_HASH: sha256
+
+      - name: Compute spec input hash
+        id: fp
+        env:
+          PKG: ${{ inputs.package }}
+          FORCE_REBUILD: ${{ inputs.force_rebuild }}
+          FORCE_PACKAGES: ${{ inputs.force_packages }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re
+
+          pkg = os.environ["PKG"]
+          spec_path = f"SPECS/{pkg}.spec"
+          h = hashlib.sha256()
+
+          def add_file(path):
+              h.update(path.encode("utf-8") + b"\0")
+              with open(path, "rb") as f:
+                  h.update(f.read())
+              h.update(b"\0")
+
+          add_file(spec_path)
+
+          # Include any tracked local patch/source files referenced by this spec.
+          with open(spec_path, "r", encoding="utf-8") as f:
+              spec_text = f.read()
+          for m in re.finditer(r"^(?:Patch|Source)\d*:\s*(\S+)", spec_text, re.M):
+              val = m.group(1)
+              if "://" not in val:
+                  local_path = os.path.join("SOURCES", os.path.basename(val))
+                  if os.path.isfile(local_path):
+                      add_file(local_path)
+
+          digest = h.hexdigest()
+
+          force_rebuild = os.environ.get("FORCE_REBUILD", "false").lower() == "true"
+          force_pkgs = [p.strip() for p in os.environ.get("FORCE_PACKAGES", "all").split(",") if p.strip()]
+          should_force = force_rebuild and ("all" in force_pkgs or pkg in force_pkgs)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"hash={digest}\n")
+              out.write(f"should_force={'true' if should_force else 'false'}\n")
+
+          print(f"Package: {pkg}")
+          print(f"Input hash: {digest}")
+          print(f"Force rebuild: {should_force}")
+          PY
+
+      - name: Restore RPMs from Actions cache
+        id: cache
+        if: steps.fp.outputs.should_force != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: built-rpms/main
+          key: rpm-${{ inputs.dist_tag }}-${{ inputs.package }}-${{ steps.fp.outputs.hash }}
+
+      - name: Fallback to rolling GitHub Release
+        id: release-fallback
+        if: steps.fp.outputs.should_force != 'true' && steps.cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PKG: ${{ inputs.package }}
+          TAG: ${{ inputs.release_tag }}
+          EXPECTED_HASH: ${{ steps.fp.outputs.hash }}
+        run: |
+          mkdir -p /tmp/manifest built-rpms/main
+          if ! gh release download "$TAG" \
+              --pattern "${PKG}.manifest.json" \
+              --dir /tmp/manifest 2>/dev/null; then
+            echo "No existing manifest for ${PKG} in release ${TAG}."
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          MANIFEST="/tmp/manifest/${PKG}.manifest.json"
+          STORED_HASH=$(jq -r '.hash // ""' "$MANIFEST")
+          if [ "$STORED_HASH" != "$EXPECTED_HASH" ]; then
+            echo "Manifest hash mismatch (stored=${STORED_HASH}, current=${EXPECTED_HASH}). Rebuild required."
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          mapfile -t ASSETS < <(jq -r '.main_assets[]?' "$MANIFEST")
+          if [ "${#ASSETS[@]}" -eq 0 ]; then
+            echo "Manifest lists no main RPM assets. Rebuild required."
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          for asset in "${ASSETS[@]}"; do
+            if ! gh release download "$TAG" --pattern "$asset" --dir built-rpms/main; then
+              echo "Failed to download ${asset} from release ${TAG}. Rebuild required."
+              rm -rf built-rpms/main/*
+              echo "hit=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+
+          echo "Reused ${#ASSETS[@]} RPM(s) for ${PKG} from release ${TAG}."
+          ls -la built-rpms/main/
+          echo "hit=true" >> "$GITHUB_OUTPUT"
+
+      - name: Free runner disk space
+        if: >-
+          inputs.free_disk &&
+          (steps.fp.outputs.should_force == 'true' ||
+           (steps.cache.outputs.cache-hit != 'true' && steps.release-fallback.outputs.hit != 'true'))
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Download upstream dependency artifacts
+        if: >-
+          inputs.deps != '' &&
+          (steps.fp.outputs.should_force == 'true' ||
+           (steps.cache.outputs.cache-hit != 'true' && steps.release-fallback.outputs.hit != 'true'))
+        uses: actions/download-artifact@v8
+        with:
+          pattern: rpm-${{ inputs.dist_tag }}-*
+          path: /tmp/all-deps
+
+      - name: Restore mock root cache
+        if: >-
+          steps.fp.outputs.should_force == 'true' ||
+          (steps.cache.outputs.cache-hit != 'true' && steps.release-fallback.outputs.hit != 'true')
+        uses: actions/cache/restore@v6
+        with:
+          path: mock-cache
+          key: ${{ inputs.mock_cache_key }}
+
+      - name: Build RPM with mock in AlmaLinux 10 container
+        id: rpmbuild
+        if: >-
+          steps.fp.outputs.should_force == 'true' ||
+          (steps.cache.outputs.cache-hit != 'true' && steps.release-fallback.outputs.hit != 'true')
+        env:
+          PKG: ${{ inputs.package }}
+          DEPS: ${{ inputs.deps }}
+          DIST_TAG: ${{ inputs.dist_tag }}
+          DOCKER_PLATFORM: ${{ inputs.docker_platform }}
+          MOCK_ROOT: ${{ inputs.mock_root }}
+        run: |
+          mkdir -p deps-rpms built-rpms/main built-rpms/debug SOURCES SRPMS mock-out mock-cache
+          if [ -n "$DEPS" ]; then
+            IFS=',' read -ra DEP_LIST <<< "$DEPS"
+            for dep in "${DEP_LIST[@]}"; do
+              dep="$(echo "$dep" | xargs)"
+              [ -z "$dep" ] && continue
+              if ! ls "/tmp/all-deps/rpm-${DIST_TAG}-${dep}/"*.rpm >/dev/null 2>&1; then
+                echo "Missing required upstream RPM artifact for ${dep}" >&2
+                exit 1
+              fi
+              cp -p "/tmp/all-deps/rpm-${DIST_TAG}-${dep}/"*.rpm deps-rpms/
+            done
+          fi
+
+          docker run --rm --privileged --platform="$DOCKER_PLATFORM" \
+            -v "$PWD:/work" \
+            -v "$PWD/mock-cache:/var/cache/mock" \
+            -w /work \
+            -e PKG="$PKG" \
+            -e MOCK_ROOT="$MOCK_ROOT" \
+            quay.io/almalinuxorg/10-base:latest \
+            bash -euo pipefail -c '
+              dnf install -y --setopt=install_weak_deps=False epel-release
+              dnf install -y --setopt=install_weak_deps=False \
+                mock \
+                mock-core-configs \
+                rpm-build \
+                createrepo_c \
+                curl
+
+              rpmspec --define="_topdir /work" -P "/work/SPECS/${PKG}.spec" \
+                | awk "/^Source[0-9]*:/ {print \$2}" \
+                | while read -r url; do
+                    case "$url" in
+                      *://*)
+                        base=$(basename "$url")
+                        if [ ! -f "/work/SOURCES/${base}" ]; then
+                          echo "Downloading ${url} -> SOURCES/${base}"
+                          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "$url" -o "/work/SOURCES/${base}"
+                        fi
+                        if grep -qF "  SOURCES/${base}" /work/sources.sha256; then
+                          grep -F "  SOURCES/${base}" /work/sources.sha256 | sha256sum -c -
+                        else
+                          echo "Missing checksum for SOURCES/${base} in sources.sha256" >&2
+                          exit 1
+                        fi
+                        ;;
+                    esac
+                  done
+
+              rpmbuild --define "_topdir /work" -bs "/work/SPECS/${PKG}.spec"
+              SRPM=$(ls /work/SRPMS/*.src.rpm | head -n 1)
+
+              MOCK_ARGS=(
+                -r "$MOCK_ROOT"
+                --isolation=simple
+                --no-bootstrap-chroot
+                --verbose
+                --resultdir=/work/mock-out
+              )
+              if ls /work/deps-rpms/*.rpm >/dev/null 2>&1; then
+                createrepo_c /work/deps-rpms
+                MOCK_ARGS+=(--addrepo="file:///work/deps-rpms")
+              fi
+
+              if ! mock "${MOCK_ARGS[@]}" --rebuild "$SRPM"; then
+                echo "=== mock build.log (tail) ==="
+                tail -n 120 /work/mock-out/build.log 2>/dev/null || true
+                echo "=== mock root.log (tail) ==="
+                tail -n 80 /work/mock-out/root.log 2>/dev/null || true
+                exit 1
+              fi
+
+              rm -rf /work/built-rpms/main/* /work/built-rpms/debug/*
+              find /work/mock-out -maxdepth 1 -type f -name "*.rpm" ! -name "*.src.rpm" | while read -r rpmfile; do
+                base=$(basename "$rpmfile")
+                case "$base" in
+                  *-debuginfo-*.rpm|*-debugsource-*.rpm)
+                    cp -p "$rpmfile" /work/built-rpms/debug/
+                    ;;
+                  *)
+                    cp -p "$rpmfile" /work/built-rpms/main/
+                    ;;
+                esac
+              done
+            '
+
+          sudo chown -R "$(id -u):$(id -g)" built-rpms
+          ls -la built-rpms/main/ built-rpms/debug/
+
+      - name: Update rolling GitHub Release
+        if: inputs.publish_release && steps.rpmbuild.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PKG: ${{ inputs.package }}
+          TAG: ${{ inputs.release_tag }}
+          INPUT_HASH: ${{ steps.fp.outputs.hash }}
+        run: |
+          mkdir -p /tmp/old-manifest /tmp/release-upload
+          OLD_ASSETS=()
+          if gh release download "$TAG" \
+              --pattern "${PKG}.manifest.json" \
+              --dir /tmp/old-manifest 2>/dev/null; then
+            mapfile -t OLD_ASSETS < <(jq -r '(.main_assets // [])[], (.debug_assets // [])[]' "/tmp/old-manifest/${PKG}.manifest.json")
+          fi
+
+          sanitize_name() {
+            echo "$1" | sed -E 's/[^A-Za-z0-9._+-]/./g'
+          }
+
+          MAIN_ASSETS=()
+          for f in built-rpms/main/*.rpm; do
+            [ -f "$f" ] || continue
+            s=$(sanitize_name "$(basename "$f")")
+            cp -p "$f" "/tmp/release-upload/${s}"
+            MAIN_ASSETS+=("$s")
+          done
+
+          DEBUG_ASSETS=()
+          for f in built-rpms/debug/*.rpm; do
+            [ -f "$f" ] || continue
+            s=$(sanitize_name "$(basename "$f")")
+            cp -p "$f" "/tmp/release-upload/${s}"
+            DEBUG_ASSETS+=("$s")
+          done
+
+          upload_with_retry() {
+            local file="$1"
+            for attempt in 1 2 3; do
+              if gh release upload "$TAG" "$file" --clobber; then
+                return 0
+              fi
+              echo "Upload failed for ${file} (attempt ${attempt}/3), retrying..."
+              sleep $((attempt * 5))
+            done
+            return 1
+          }
+
+          for f in /tmp/release-upload/*.rpm; do
+            [ -f "$f" ] || continue
+            upload_with_retry "$f"
+          done
+
+          jq -n \
+            --arg pkg "$PKG" \
+            --arg hash "$INPUT_HASH" \
+            --argjson main "$(printf '%s\n' "${MAIN_ASSETS[@]}" | jq -R . | jq -s .)" \
+            --argjson debug "$(if [ "${#DEBUG_ASSETS[@]}" -gt 0 ]; then printf '%s\n' "${DEBUG_ASSETS[@]}" | jq -R . | jq -s .; else echo '[]'; fi)" \
+            '{package: $pkg, hash: $hash, main_assets: $main, debug_assets: $debug}' \
+            > "/tmp/release-upload/${PKG}.manifest.json"
+
+          upload_with_retry "/tmp/release-upload/${PKG}.manifest.json"
+
+          # Remove superseded assets from the previous build of this package.
+          NEW_SET=" ${MAIN_ASSETS[*]} ${DEBUG_ASSETS[*]} "
+          for old in "${OLD_ASSETS[@]}"; do
+            [ -z "$old" ] && continue
+            if [[ "$NEW_SET" != *" ${old} "* ]]; then
+              gh release delete-asset "$TAG" "$old" --yes || true
+            fi
+          done
+
+      - name: Save RPMs to Actions cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: built-rpms/main
+          key: rpm-${{ inputs.dist_tag }}-${{ inputs.package }}-${{ steps.fp.outputs.hash }}
+
+      - name: Upload run artifact for downstream jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: rpm-${{ inputs.dist_tag }}-${{ inputs.package }}
+          path: built-rpms/main/*.rpm
+          retention-days: 7
+          if-no-files-found: error

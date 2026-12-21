@@ -185,6 +185,66 @@ jobs:
       force_packages: ${{ inputs.force_packages }}
       publish_release: ${{ inputs.publish_release }}
 
+  ira:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: ira
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  vasm:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: vasm
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  vlink:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: vlink
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  vbcc:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: vbcc
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
   amigaos-m68k-binutils:
     needs: [prepare]
     uses: ./.github/workflows/build-rpm.yml
@@ -224,6 +284,22 @@ jobs:
     with:
       package: amigaos-m68k-ixemul
       deps: amigaos-m68k-binutils,lha
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  amigaos-m68k-vbcc:
+    needs: [prepare, lha]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-vbcc
+      deps: lha
       runner: ${{ inputs.runner }}
       docker_platform: ${{ inputs.docker_platform }}
       release_tag: ${{ inputs.release_tag }}

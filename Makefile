@@ -88,6 +88,9 @@ LIBNIX_SRPM := $(call srpm_for,SPECS/amigaos-m68k-libnix.spec)
 LIBPTHREAD_URL = https://github.com/AmigaPorts/aros-stuff/archive/refs/tags/${RC_TAG}/aros-stuff-${RC_TAG}.tar.gz
 LIBPTHREAD_SRC = SOURCES/aros-stuff-${RC_TAG}.tar.gz
 LIBPTHREAD_SRPM := $(call srpm_for,SPECS/amigaos-m68k-libpthread.spec)
+LIBDEBUG_URL = https://github.com/AmigaPorts/libdebug/archive/refs/tags/${RC_TAG}/libdebug-${RC_TAG}.tar.gz
+LIBDEBUG_SRC = SOURCES/libdebug-${RC_TAG}.tar.gz
+LIBDEBUG_SRPM := $(call srpm_for,SPECS/amigaos-m68k-libdebug.spec)
 CLIB2_URL = https://github.com/AmigaPorts/clib2/archive/refs/tags/${RC_TAG}/clib2-${RC_TAG}.tar.gz
 CLIB2_SRC = SOURCES/clib2-${RC_TAG}.tar.gz
 CLIB2_SRPM := $(call srpm_for,SPECS/amigaos-m68k-clib2.spec)
@@ -119,6 +122,7 @@ SOURCES = \
 	${NEWLIB_SRC} \
 	${LIBNIX_SRC} \
 	${LIBPTHREAD_SRC} \
+	${LIBDEBUG_SRC} \
 	${CLIB2_SRC} \
 	${IXEMUL_SRC} \
 	${CROSS_SRC}
@@ -140,6 +144,7 @@ SRPMS = \
 	${NEWLIB_SRPM} \
 	${LIBNIX_SRPM} \
 	${LIBPTHREAD_SRPM} \
+	${LIBDEBUG_SRPM} \
 	${CLIB2_SRPM} \
 	${IXEMUL_SRPM}
 
@@ -223,6 +228,9 @@ ${LIBNIX_SRPM}: SPECS/amigaos-m68k-libnix.spec verified.stamp
 ${LIBPTHREAD_SRPM}: SPECS/amigaos-m68k-libpthread.spec verified.stamp
 	${RPMBUILD} -bs $<
 
+${LIBDEBUG_SRPM}: SPECS/amigaos-m68k-libdebug.spec verified.stamp
+	${RPMBUILD} -bs $<
+
 ${CLIB2_SRPM}: SPECS/amigaos-m68k-clib2.spec verified.stamp
 	${RPMBUILD} -bs $<
 
@@ -297,6 +305,9 @@ $(LIBNIX_SRC):
 
 $(LIBPTHREAD_SRC):
 	wget $(LIBPTHREAD_URL) -O $@
+
+$(LIBDEBUG_SRC):
+	wget $(LIBDEBUG_URL) -O $@
 
 $(CLIB2_SRC):
 	wget $(CLIB2_URL) -O $@

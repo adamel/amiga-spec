@@ -13,7 +13,7 @@
 
 Name:           amigaos-m68k-gcc
 Version:        %{gcc_ver}^%{gcc_snap}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Cross-compiler GCC for AmigaOS m68k
 License:        GPL-3.0-or-later
 URL:            https://github.com/AmigaPorts/gcc
@@ -33,6 +33,7 @@ BuildRequires:  mpfr-devel
 BuildRequires:  rsync
 
 Requires:       amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
+Recommends:     amigaos-m68k-gcc-libs >= %{gcc_ver}^%{gcc_snap}
 
 %description
 Cross-compiling GNU Compiler Collection (GCC %{gcc_ver}, AmigaPorts %{rc_tag})
@@ -103,6 +104,9 @@ rm -rf %{buildroot}%{_prefix}/%{cross_target}/sys-include \
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261211gitc17f0792-2
+- Recommend amigaos-m68k-gcc-libs (libatomic, libstdc++).
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261211gitc17f0792-1
 - Update to AmigaPorts GCC 16.2 at tag m68k-amigaos-gcc-v16.2-rc28.
 

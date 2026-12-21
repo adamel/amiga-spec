@@ -63,6 +63,9 @@ VLINK_SRPM := $(call srpm_for,SPECS/vlink.spec)
 VBCC_URL = https://github.com/AmigaPorts/vbcc/archive/refs/tags/${RC_TAG}/vbcc-${RC_TAG}.tar.gz
 VBCC_SRC = SOURCES/vbcc-${RC_TAG}.tar.gz
 VBCC_SRPM := $(call srpm_for,SPECS/vbcc.spec)
+VBCC_AMIGA_SRC = SOURCES/vbcc_target_m68k-amiga.lha
+VBCC_KICK13_SRC = SOURCES/vbcc_target_m68k-kick13.lha
+VBCC_TARGET_SRPM := $(call srpm_for,SPECS/amigaos-m68k-vbcc.spec)
 AGCC_URL = https://github.com/AmigaPorts/m68k-amigaos-gcc/archive/refs/tags/${AGCC_TAG}/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
 AGCC_SRC = SOURCES/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
 NETINC_URL = https://github.com/AmigaPorts/amiga-netinclude/archive/refs/tags/${RC_TAG}/amiga-netinclude-${RC_TAG}.tar.gz
@@ -103,6 +106,8 @@ SOURCES = \
 	${VASM_SRC} \
 	${VLINK_SRC} \
 	${VBCC_SRC} \
+	${VBCC_AMIGA_SRC} \
+	${VBCC_KICK13_SRC} \
 	${AGCC_SRC} \
 	${NETINC_SRC} \
 	${NDK_SRC} \
@@ -122,6 +127,7 @@ SRPMS = \
 	${VASM_SRPM} \
 	${VLINK_SRPM} \
 	${VBCC_SRPM} \
+	${VBCC_TARGET_SRPM} \
 	${FD2PRAGMA_SRPM} \
 	${FD2SFD_SRPM} \
 	${NDK_SRPM} \
@@ -183,6 +189,9 @@ ${VLINK_SRPM}: SPECS/vlink.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${VBCC_SRPM}: SPECS/vbcc.spec verified.stamp
+	${RPMBUILD} -bs $<
+
+${VBCC_TARGET_SRPM}: SPECS/amigaos-m68k-vbcc.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${FD2PRAGMA_SRPM}: SPECS/fd2pragma.spec verified.stamp
@@ -250,6 +259,12 @@ $(VLINK_SRC):
 
 $(VBCC_SRC):
 	wget $(VBCC_URL) -O $@
+
+$(VBCC_AMIGA_SRC):
+	$(call fetch_aminet,dev/c/vbcc_target_m68k-amiga.lha)
+
+$(VBCC_KICK13_SRC):
+	$(call fetch_aminet,dev/c/vbcc_target_m68k-kick13.lha)
 
 $(AGCC_SRC):
 	wget $(AGCC_URL) -O $@

@@ -51,6 +51,11 @@ on:
         required: false
         default: false
         type: boolean
+      enable_network:
+        description: 'Allow network access inside mock chroot (e.g. for Cargo crates)'
+        required: false
+        default: false
+        type: boolean
       publish_release:
         description: 'Upload rebuilt RPMs and manifest to the rolling GitHub Release'
         required: false
@@ -285,6 +290,7 @@ jobs:
           DIST_TAG: ${{ inputs.dist_tag }}
           DOCKER_PLATFORM: ${{ inputs.docker_platform }}
           MOCK_ROOT: ${{ inputs.mock_root }}
+          ENABLE_NETWORK: ${{ inputs.enable_network }}
         run: |
           mkdir -p deps-rpms built-rpms/main built-rpms/debug SOURCES SRPMS mock-out mock-cache .source-cache
           if [ -n "$DEPS" ]; then
@@ -306,6 +312,7 @@ jobs:
             -w /work \
             -e PKG="$PKG" \
             -e MOCK_ROOT="$MOCK_ROOT" \
+            -e ENABLE_NETWORK="$ENABLE_NETWORK" \
             quay.io/almalinuxorg/10-base:latest \
             bash -euo pipefail -c '
               dnf install -y --setopt=install_weak_deps=False epel-release
@@ -386,6 +393,9 @@ jobs:
                 --verbose
                 --resultdir=/work/mock-out
               )
+              if [ "${ENABLE_NETWORK:-false}" = "true" ]; then
+                MOCK_ARGS+=(--enable-network)
+              fi
               if ls /work/deps-rpms/*.rpm >/dev/null 2>&1; then
                 createrepo_c /work/deps-rpms
                 MOCK_ARGS+=(--addrepo="file:///work/deps-rpms")

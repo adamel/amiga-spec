@@ -245,6 +245,23 @@ jobs:
       force_packages: ${{ inputs.force_packages }}
       publish_release: ${{ inputs.publish_release }}
 
+  volamos:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: volamos
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+      enable_network: true
+      free_disk: true
+
   amigaos-m68k-binutils:
     needs: [prepare]
     uses: ./.github/workflows/build-rpm.yml
@@ -368,6 +385,58 @@ jobs:
     with:
       package: amigaos-m68k-clib2
       deps: amigaos-m68k-binutils,amigaos-m68k-ndk,amigaos-m68k-gcc,amigaos-m68k-newlib
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  # Stage 6: POSIX threads library (depends on libnix)
+  amigaos-m68k-libpthread:
+    needs: [prepare, amigaos-m68k-binutils, amigaos-m68k-ndk, amigaos-m68k-gcc, amigaos-m68k-newlib, amigaos-m68k-libnix]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-libpthread
+      deps: amigaos-m68k-binutils,amigaos-m68k-ndk,amigaos-m68k-gcc,amigaos-m68k-newlib,amigaos-m68k-libnix
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  # Stage 7: GCC target runtime libraries (libatomic, libstdc++)
+  amigaos-m68k-gcc-libs:
+    needs: [prepare, amigaos-m68k-binutils, amigaos-m68k-ndk, amigaos-m68k-gcc, amigaos-m68k-newlib, amigaos-m68k-libnix, amigaos-m68k-libpthread]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-gcc-libs
+      deps: amigaos-m68k-binutils,amigaos-m68k-ndk,amigaos-m68k-gcc,amigaos-m68k-newlib,amigaos-m68k-libnix,amigaos-m68k-libpthread
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+      free_disk: true
+
+  # Stage 8: Libraries depending on complete GCC target runtime
+  amigaos-m68k-libdebug:
+    needs: [prepare, amigaos-m68k-binutils, amigaos-m68k-ndk, amigaos-m68k-gcc, amigaos-m68k-newlib, amigaos-m68k-libnix, amigaos-m68k-gcc-libs]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-libdebug
+      deps: amigaos-m68k-binutils,amigaos-m68k-ndk,amigaos-m68k-gcc,amigaos-m68k-newlib,amigaos-m68k-libnix,amigaos-m68k-gcc-libs
       runner: ${{ inputs.runner }}
       docker_platform: ${{ inputs.docker_platform }}
       release_tag: ${{ inputs.release_tag }}

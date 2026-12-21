@@ -10,9 +10,12 @@ toolchain targeting Enterprise Linux 10 (`x86_64_v2` and `aarch64`), based on
 | --- | --- | --- |
 | `amigaos-m68k-binutils` | Cross-compiling GNU binutils for `m68k-amigaos` | [AmigaPorts/binutils-gdb](https://github.com/AmigaPorts/binutils-gdb) |
 | `amigaos-m68k-gcc` | Cross-compiling GCC (C/C++) for `m68k-amigaos` | [AmigaPorts/gcc](https://github.com/AmigaPorts/gcc) |
+| `amigaos-m68k-gcc-libs` | Target GCC runtime libraries (`libatomic`, `libstdc++`, C++ headers) | [AmigaPorts/gcc](https://github.com/AmigaPorts/gcc) |
 | `amigaos-m68k-ndk` | AmigaOS 3.2 NDK headers, AmigaPorts patches, Roadshow netinclude, and NDK 1.3 headers | [Aminet NDK3.2](https://aminet.net/package/dev/misc/NDK3.2), [AmigaPorts/amiga-netinclude](https://github.com/AmigaPorts/amiga-netinclude) |
 | `amigaos-m68k-newlib` | Newlib C runtime (`-mcrt=newlib`, default CRT) | [AmigaPorts/newlib-cygwin](https://github.com/AmigaPorts/newlib-cygwin) |
-| `amigaos-m68k-libnix` | libnix 4 standalone C runtime (`-mcrt=nix20`, `-noixemul`, `-mcrt=nix13`) and `mkstub` | [AmigaPorts/libnix](https://github.com/AmigaPorts/libnix) |
+| `amigaos-m68k-libnix` | libnix 4 standalone C runtime (`-mcrt=nix20`, `-noixemul`, `-mcrt=nix13`), `libnix4.library`, and `mkstub` | [AmigaPorts/libnix](https://github.com/AmigaPorts/libnix) |
+| `amigaos-m68k-libpthread` | POSIX Threads (`libpthread.a`) for `m68k-amigaos` | [AmigaPorts/aros-stuff](https://github.com/AmigaPorts/aros-stuff) |
+| `amigaos-m68k-libdebug` | AmigaOS serial debug library (`libdebug.a`) | [AmigaPorts/libdebug](https://github.com/AmigaPorts/libdebug) |
 | `amigaos-m68k-clib2` | clib2 ISO C runtime (`-mcrt=clib2`) | [AmigaPorts/clib2](https://github.com/AmigaPorts/clib2) |
 | `amigaos-m68k-ixemul` | ixemul 80.2 SDK with AmigaPorts GCC header patches (`-mcrt=ixemul`) | [Aminet ixemul-80.2-m68k](https://aminet.net/package/dev/lib/ixemul-80.2-m68k) |
 | `vbcc` | Portable ISO C compiler (`vc`, `vbccm68k`, `vprof`) | [AmigaPorts/vbcc](https://github.com/AmigaPorts/vbcc) |
@@ -20,6 +23,7 @@ toolchain targeting Enterprise Linux 10 (`x86_64_v2` and `aarch64`), based on
 | `vasm` | Portable MC680x0 assembler (`vasmm68k_mot`) and `vobjdump` | [AmigaPorts/vasm](https://github.com/AmigaPorts/vasm) |
 | `vlink` | Portable multi-format linker supporting Amiga hunk and vobj | [AmigaPorts/vlink](https://github.com/AmigaPorts/vlink) |
 | `ira` | MC680x0 interactive reassembler for AmigaOS and Atari binaries | [AmigaPorts/ira](https://github.com/AmigaPorts/ira) |
+| `volamos` | Rust-native user-mode runtime for running AmigaOS m68k CLI binaries on Linux | [sidick/volamos](https://github.com/sidick/volamos) |
 | `sfdc` | SFD-to-header/stub generator | [AmigaPorts/sfdc](https://github.com/AmigaPorts/sfdc) |
 | `lha` | LHa archiver with LHa 2.x support | [AmigaPorts/lha](https://github.com/AmigaPorts/lha) |
 | `fd2pragma` | FD-to-pragma/inline header converter | [adtools/fd2pragma](https://github.com/adtools/fd2pragma) |
@@ -37,9 +41,10 @@ sudo dnf install amigaos-m68k-gcc amigaos-m68k-newlib
 ```
 
 Optional alternative C runtimes and tools (`amigaos-m68k-libnix`,
-`amigaos-m68k-clib2`, `amigaos-m68k-ixemul`, `amigaos-m68k-vbcc`, `vbcc`,
-`vasm`, `vlink`, `ira`, `flexcat`, `sfdc`, `fd2pragma`, `fd2sfd`, `lha`)
-can be installed from the same repository.
+`amigaos-m68k-libpthread`, `amigaos-m68k-libdebug`, `amigaos-m68k-clib2`,
+`amigaos-m68k-ixemul`, `amigaos-m68k-vbcc`, `vbcc`, `vasm`, `vlink`, `ira`,
+`volamos`, `flexcat`, `sfdc`, `fd2pragma`, `fd2sfd`, `lha`) can be installed
+from the same repository.
 
 ## Building Locally
 

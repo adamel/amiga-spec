@@ -9,6 +9,26 @@ srpm_for = SRPMS/$(shell $(RPMSPEC) $(1)).rpm
 AGCC_TAG = v16.2-rc28
 RC_TAG = m68k-amigaos-gcc-$(AGCC_TAG)
 
+AMINET_MIRRORS = \
+	https://aminet.net \
+	https://se.aminet.net \
+	https://ftp.fau.de/aminet \
+	http://de.aminet.net/aminet
+
+define fetch_aminet
+	@set -e; \
+	for m in $(AMINET_MIRRORS); do \
+		echo "Downloading $$m/$(1) -> $@"; \
+		if curl -fsSL --retry 3 --retry-delay 2 "$$m/$(1)" -o "$@.tmp"; then \
+			mv "$@.tmp" "$@"; \
+			exit 0; \
+		fi; \
+		rm -f "$@.tmp"; \
+	done; \
+	echo "Failed to download $(1) from all Aminet mirrors" >&2; \
+	exit 1
+endef
+
 FD2PRAGMA_GIT = 8c0f352c348a3252f84170eab737919372562e82
 FD2PRAGMA_URL = https://github.com/adtools/fd2pragma/archive/${FD2PRAGMA_GIT}/fd2pragma-${FD2PRAGMA_GIT}.tar.gz
 FD2PRAGMA_SRC = SOURCES/fd2pragma-${FD2PRAGMA_GIT}.tar.gz
@@ -194,7 +214,7 @@ $(NETINC_SRC):
 	wget $(NETINC_URL) -O $@
 
 $(NDK_SRC):
-	wget $(NDK_URL) -O $@
+	$(call fetch_aminet,dev/misc/NDK3.2.lha)
 
 $(BINUTILS_SRC):
 	wget $(BINUTILS_URL) -O $@
@@ -212,7 +232,7 @@ $(CLIB2_SRC):
 	wget $(CLIB2_URL) -O $@
 
 $(IXEMUL_SRC):
-	wget $(IXEMUL_URL) -O $@
+	$(call fetch_aminet,dev/lib/ixemul-80.2-m68k.lha)
 
 $(CROSS_SRC):
 	wget $(CROSS_URL) -O $@

@@ -96,12 +96,42 @@ jobs:
           # Include any tracked local patch/source files referenced by this spec.
           with open(spec_path, "r", encoding="utf-8") as f:
               spec_text = f.read()
+
+          macros = {}
+          for line in spec_text.splitlines():
+              m = re.match(r"^%(?:global|define)\s+(\w+)\s+(.*\S)", line)
+              if m:
+                  macros[m.group(1)] = m.group(2).strip()
+              m = re.match(r"^(Name|Version|Release):\s*(\S+)", line)
+              if m:
+                  macros[m.group(1).lower()] = m.group(2).strip()
+
+          def expand(s):
+              for _ in range(10):
+                  new = re.sub(r"%\{(\w+)\}", lambda m: macros.get(m.group(1), m.group(0)), s)
+                  if new == s:
+                      break
+                  s = new
+              return s
+
+          sha_map = {}
+          with open("sources.sha256", "r", encoding="utf-8") as f:
+              for line in f:
+                  parts = line.strip().split()
+                  if len(parts) == 2:
+                      sha_map[os.path.basename(parts[1])] = parts[0]
+
+          remote_shas = []
           for m in re.finditer(r"^(?:Patch|Source)\d*:\s*(\S+)", spec_text, re.M):
-              val = m.group(1)
+              val = expand(m.group(1))
               if "://" not in val:
                   local_path = os.path.join("SOURCES", os.path.basename(val))
                   if os.path.isfile(local_path):
                       add_file(local_path)
+              else:
+                  base = os.path.basename(val)
+                  if base in sha_map and sha_map[base] not in remote_shas:
+                      remote_shas.append(sha_map[base])
 
           digest = h.hexdigest()
 
@@ -112,10 +142,14 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"hash={digest}\n")
               out.write(f"should_force={'true' if should_force else 'false'}\n")
+              for i in range(4):
+                  sha = remote_shas[i] if i < len(remote_shas) else ""
+                  out.write(f"src{i}_sha={sha}\n")
 
           print(f"Package: {pkg}")
           print(f"Input hash: {digest}")
           print(f"Force rebuild: {should_force}")
+          print(f"Remote source SHA-256s: {remote_shas}")
           PY
 
       - name: Restore RPMs from Actions cache
@@ -200,6 +234,46 @@ jobs:
           path: mock-cache
           key: ${{ inputs.mock_cache_key }}
 
+      - name: Cache source 0 by SHA-256
+        if: >-
+          steps.fp.outputs.src0_sha != '' &&
+          (steps.fp.outputs.should_force == 'true' ||
+           (steps.cache.outputs.cache-hit != 'true' && steps.release-fallback.outputs.hit != 'true'))
+        uses: actions/cache@v6
+        with:
+          path: .source-cache/${{ steps.fp.outputs.src0_sha }}
+          key: source-sha256-${{ steps.fp.outputs.src0_sha }}
+
+      - name: Cache source 1 by SHA-256
+        if: >-
+          steps.fp.outputs.src1_sha != '' &&
+          (steps.fp.outputs.should_force == 'true' ||
+           (steps.cache.outputs.cache-hit != 'true' && steps.release-fallback.outputs.hit != 'true'))
+        uses: actions/cache@v6
+        with:
+          path: .source-cache/${{ steps.fp.outputs.src1_sha }}
+          key: source-sha256-${{ steps.fp.outputs.src1_sha }}
+
+      - name: Cache source 2 by SHA-256
+        if: >-
+          steps.fp.outputs.src2_sha != '' &&
+          (steps.fp.outputs.should_force == 'true' ||
+           (steps.cache.outputs.cache-hit != 'true' && steps.release-fallback.outputs.hit != 'true'))
+        uses: actions/cache@v6
+        with:
+          path: .source-cache/${{ steps.fp.outputs.src2_sha }}
+          key: source-sha256-${{ steps.fp.outputs.src2_sha }}
+
+      - name: Cache source 3 by SHA-256
+        if: >-
+          steps.fp.outputs.src3_sha != '' &&
+          (steps.fp.outputs.should_force == 'true' ||
+           (steps.cache.outputs.cache-hit != 'true' && steps.release-fallback.outputs.hit != 'true'))
+        uses: actions/cache@v6
+        with:
+          path: .source-cache/${{ steps.fp.outputs.src3_sha }}
+          key: source-sha256-${{ steps.fp.outputs.src3_sha }}
+
       - name: Build RPM with mock in AlmaLinux 10 container
         id: rpmbuild
         if: >-
@@ -212,7 +286,7 @@ jobs:
           DOCKER_PLATFORM: ${{ inputs.docker_platform }}
           MOCK_ROOT: ${{ inputs.mock_root }}
         run: |
-          mkdir -p deps-rpms built-rpms/main built-rpms/debug SOURCES SRPMS mock-out mock-cache
+          mkdir -p deps-rpms built-rpms/main built-rpms/debug SOURCES SRPMS mock-out mock-cache .source-cache
           if [ -n "$DEPS" ]; then
             IFS=',' read -ra DEP_LIST <<< "$DEPS"
             for dep in "${DEP_LIST[@]}"; do
@@ -248,15 +322,55 @@ jobs:
                     case "$url" in
                       *://*)
                         base=$(basename "$url")
-                        if [ ! -f "/work/SOURCES/${base}" ]; then
-                          echo "Downloading ${url} -> SOURCES/${base}"
-                          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "$url" -o "/work/SOURCES/${base}"
-                        fi
-                        if grep -qF "  SOURCES/${base}" /work/sources.sha256; then
-                          grep -F "  SOURCES/${base}" /work/sources.sha256 | sha256sum -c -
-                        else
+                        expected_sha=$(awk -v target="SOURCES/${base}" "\$2 == target {print \$1; exit}" /work/sources.sha256)
+                        if [ -z "$expected_sha" ]; then
                           echo "Missing checksum for SOURCES/${base} in sources.sha256" >&2
                           exit 1
+                        fi
+                        cached="/work/.source-cache/${expected_sha}"
+                        dest="/work/SOURCES/${base}"
+                        if [ ! -f "$dest" ] && [ -f "$cached" ]; then
+                          if echo "${expected_sha}  ${cached}" | sha256sum -c - >/dev/null 2>&1; then
+                            echo "Restored cached SOURCES/${base} (${expected_sha})"
+                            cp -p "$cached" "$dest"
+                          else
+                            echo "Cached file for SOURCES/${base} failed checksum; re-downloading"
+                            rm -f "$cached"
+                          fi
+                        fi
+                        if [ ! -f "$dest" ]; then
+                          urls=("$url")
+                          case "$url" in
+                            http://aminet.net/*|https://aminet.net/*)
+                              aminet_path="${url#*://aminet.net/}"
+                              urls+=(
+                                "https://se.aminet.net/${aminet_path}"
+                                "https://ftp.fau.de/aminet/${aminet_path}"
+                                "http://de.aminet.net/aminet/${aminet_path}"
+                              )
+                              ;;
+                          esac
+                          downloaded=0
+                          for candidate in "${urls[@]}"; do
+                            echo "Downloading ${candidate} -> SOURCES/${base}"
+                            if curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors "$candidate" -o "${dest}.tmp"; then
+                              if echo "${expected_sha}  ${dest}.tmp" | sha256sum -c -; then
+                                mv "${dest}.tmp" "$dest"
+                                downloaded=1
+                                break
+                              fi
+                              echo "Checksum mismatch for ${candidate}; trying next mirror" >&2
+                            fi
+                            rm -f "${dest}.tmp"
+                          done
+                          if [ "$downloaded" -ne 1 ]; then
+                            echo "Failed to download verified SOURCES/${base}" >&2
+                            exit 1
+                          fi
+                        fi
+                        echo "${expected_sha}  ${dest}" | sha256sum -c -
+                        if [ ! -f "$cached" ]; then
+                          cp -p "$dest" "$cached"
                         fi
                         ;;
                     esac
@@ -299,7 +413,7 @@ jobs:
               done
             '
 
-          sudo chown -R "$(id -u):$(id -g)" built-rpms
+          sudo chown -R "$(id -u):$(id -g)" built-rpms .source-cache
           ls -la built-rpms/main/ built-rpms/debug/
 
       - name: Update rolling GitHub Release

@@ -51,6 +51,9 @@ SFDC_SRPM := $(call srpm_for,SPECS/sfdc.spec)
 LHA_URL = https://github.com/AmigaPorts/lha/archive/refs/tags/${RC_TAG}/lha-${RC_TAG}.tar.gz
 LHA_SRC = SOURCES/lha-${RC_TAG}.tar.gz
 LHA_SRPM := $(call srpm_for,SPECS/lha.spec)
+IRA_URL = https://github.com/AmigaPorts/ira/archive/refs/tags/${RC_TAG}/ira-${RC_TAG}.tar.gz
+IRA_SRC = SOURCES/ira-${RC_TAG}.tar.gz
+IRA_SRPM := $(call srpm_for,SPECS/ira.spec)
 AGCC_URL = https://github.com/AmigaPorts/m68k-amigaos-gcc/archive/refs/tags/${AGCC_TAG}/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
 AGCC_SRC = SOURCES/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
 NETINC_URL = https://github.com/AmigaPorts/amiga-netinclude/archive/refs/tags/${RC_TAG}/amiga-netinclude-${RC_TAG}.tar.gz
@@ -87,6 +90,7 @@ SOURCES = \
 	${FLEXCAT_SRC} \
 	${SFDC_SRC} \
 	${LHA_SRC} \
+	${IRA_SRC} \
 	${AGCC_SRC} \
 	${NETINC_SRC} \
 	${NDK_SRC} \
@@ -102,6 +106,7 @@ SRPMS = \
 	${FLEXCAT_SRPM} \
 	${SFDC_SRPM} \
 	${LHA_SRPM} \
+	${IRA_SRPM} \
 	${FD2PRAGMA_SRPM} \
 	${FD2SFD_SRPM} \
 	${NDK_SRPM} \
@@ -151,6 +156,9 @@ ${SFDC_SRPM}: SPECS/sfdc.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${LHA_SRPM}: SPECS/lha.spec verified.stamp
+	${RPMBUILD} -bs $<
+
+${IRA_SRPM}: SPECS/ira.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${FD2PRAGMA_SRPM}: SPECS/fd2pragma.spec verified.stamp
@@ -206,6 +214,9 @@ $(SFDC_SRC):
 
 $(LHA_SRC):
 	wget $(LHA_URL) -O $@
+
+$(IRA_SRC):
+	wget $(IRA_URL) -O $@
 
 $(AGCC_SRC):
 	wget $(AGCC_URL) -O $@

@@ -446,3 +446,19 @@ jobs:
       force_rebuild: ${{ inputs.force_rebuild }}
       force_packages: ${{ inputs.force_packages }}
       publish_release: ${{ inputs.publish_release }}
+
+  amigaos-m68k-libnix4:
+    needs: [prepare, amigaos-m68k-binutils, amigaos-m68k-ndk, amigaos-m68k-gcc, amigaos-m68k-newlib, amigaos-m68k-libnix, amigaos-m68k-gcc-libs, sfdc]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-libnix4
+      deps: amigaos-m68k-binutils,amigaos-m68k-ndk,amigaos-m68k-gcc,amigaos-m68k-newlib,amigaos-m68k-libnix,amigaos-m68k-gcc-libs,sfdc
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}

@@ -1,8 +1,8 @@
-%global rc_tag m68k-amigaos-gcc-v16.2-rc27
+%global rc_tag m68k-amigaos-gcc-v16.2-rc28
 
 Name:           lha
 Version:        1.14i^ac20260723
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        LHa archive utility for AmigaOS .lha archives
 License:        LicenseRef-LHa
 URL:            https://github.com/AmigaPorts/lha
@@ -35,5 +35,8 @@ supporting AmigaOS .lha archives.
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1.14i^ac20260723-2
+- Update tag to m68k-amigaos-gcc-v16.2-rc28.
+
 * Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1.14i^ac20260723-1
 - Package AmigaPorts/lha at tag m68k-amigaos-gcc-v16.2-rc27.

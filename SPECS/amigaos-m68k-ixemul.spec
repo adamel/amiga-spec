@@ -1,6 +1,6 @@
 %global cross_target m68k-amigaos
 %global sdk_root %{_prefix}/%{cross_target}
-%global agcc_tag v16.2-rc27
+%global agcc_tag v16.2-rc28
 
 # Target libraries are m68k AmigaOS archives; do not run host strip/debuginfo.
 %global debug_package %{nil}
@@ -8,7 +8,7 @@
 
 Name:           amigaos-m68k-ixemul
 Version:        80.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        AmigaOS m68k ixemul C runtime SDK (-mcrt=ixemul)
 License:        GPL-2.0-or-later AND BSD-3-Clause
 URL:            https://aminet.net/package/dev/lib/ixemul-80.2-m68k
@@ -16,7 +16,7 @@ Source0:        https://aminet.net/dev/lib/ixemul-80.2-m68k.lha
 Source1:        https://github.com/AmigaPorts/m68k-amigaos-gcc/archive/refs/tags/%{agcc_tag}/m68k-amigaos-gcc-%{agcc_tag}.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  amigaos-m68k-binutils >= 2.47^20261201git214c8f25
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
 BuildRequires:  lha
 BuildRequires:  patch
 BuildRequires:  rsync
@@ -70,5 +70,8 @@ install -p -m 0644 _ixemul/Sys/libs/ixnet020.library      %{buildroot}%{sdk_root
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 80.2-2
+- Update AmigaPorts header patches to v16.2-rc28.
+
 * Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 80.2-1
 - Package ixemul 80.2 SDK with AmigaPorts v16.2-rc27 header fixes (-mcrt=ixemul).

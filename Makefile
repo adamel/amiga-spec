@@ -6,7 +6,7 @@ RPMBUILD = rpmbuild --define="_topdir $$PWD"
 RPMSPEC = rpmspec --define="_topdir $(PWD)" -q --srpm
 srpm_for = SRPMS/$(shell $(RPMSPEC) $(1)).rpm
 
-AGCC_TAG = v16.2-rc27
+AGCC_TAG = v16.2-rc28
 RC_TAG = m68k-amigaos-gcc-$(AGCC_TAG)
 
 FD2PRAGMA_GIT = 8c0f352c348a3252f84170eab737919372562e82

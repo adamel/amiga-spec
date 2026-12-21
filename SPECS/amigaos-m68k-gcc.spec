@@ -1,7 +1,7 @@
 %global gcc_ver 16.2.1b
-%global gcc_snap 20261202gitcb2239b7
+%global gcc_snap 20261211gitc17f0792
 %global gcc_major 16
-%global rc_tag m68k-amigaos-gcc-v16.2-rc27
+%global rc_tag m68k-amigaos-gcc-v16.2-rc28
 %global cross_target m68k-amigaos
 %global _lto_cflags %{nil}
 
@@ -20,8 +20,8 @@ URL:            https://github.com/AmigaPorts/gcc
 Source0:        https://github.com/AmigaPorts/gcc/archive/refs/tags/%{rc_tag}/gcc-%{rc_tag}.tar.gz
 Source1:        https://github.com/AmigaPorts/newlib-cygwin/archive/refs/tags/%{rc_tag}/newlib-cygwin-%{rc_tag}.tar.gz
 
-BuildRequires:  amigaos-m68k-binutils >= 2.47^20261201git214c8f25
-BuildRequires:  amigaos-m68k-ndk >= 1:3.2
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2-2
 BuildRequires:  bison
 BuildRequires:  flex
 BuildRequires:  gcc
@@ -32,7 +32,7 @@ BuildRequires:  make
 BuildRequires:  mpfr-devel
 BuildRequires:  rsync
 
-Requires:       amigaos-m68k-binutils >= 2.47^20261201git214c8f25
+Requires:       amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
 
 %description
 Cross-compiling GNU Compiler Collection (GCC %{gcc_ver}, AmigaPorts %{rc_tag})
@@ -103,6 +103,9 @@ rm -rf %{buildroot}%{_prefix}/%{cross_target}/sys-include \
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261211gitc17f0792-1
+- Update to AmigaPorts GCC 16.2 at tag m68k-amigaos-gcc-v16.2-rc28.
+
 * Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261202gitcb2239b7-1
 - Upgrade to AmigaPorts GCC 16.2 at tag m68k-amigaos-gcc-v16.2-rc27.
 

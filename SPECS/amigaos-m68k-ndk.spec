@@ -1,12 +1,12 @@
 %global cross_target m68k-amigaos
 %global sdk_root %{_prefix}/%{cross_target}
-%global agcc_tag v16.2-rc27
-%global rc_tag m68k-amigaos-gcc-v16.2-rc27
+%global agcc_tag v16.2-rc28
+%global rc_tag m68k-amigaos-gcc-v16.2-rc28
 
 Name:           amigaos-m68k-ndk
 Epoch:          1
 Version:        3.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        AmigaOS 3.2 Native Development Kit
 License:        LicenseRef-Callaway-Proprietary
 URL:            https://aminet.net/package/dev/misc/NDK3.2
@@ -19,7 +19,7 @@ BuildRequires:  fd2sfd
 BuildRequires:  lha
 BuildRequires:  patch
 BuildRequires:  rsync
-BuildRequires:  sfdc >= 1.15^20261128git928c5b03
+BuildRequires:  sfdc >= 1.15^20261207gitc209da19
 
 %description
 AmigaOS 3.2 Native Development Kit headers (with AmigaPorts %{agcc_tag}
@@ -175,6 +175,9 @@ cp -a NDK3.2/lib/.          %{buildroot}%{sdk_root}/ndk/lib/libs/
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1:3.2-2
+- Update AmigaPorts patches and amiga-netinclude to v16.2-rc28.
+
 * Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1:3.2-1
 - Upgrade to NDK 3.2 with AmigaPorts v16.2-rc27 patches, amiga-netinclude, and ndk13-include.
 

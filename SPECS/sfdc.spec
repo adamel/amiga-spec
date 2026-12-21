@@ -1,7 +1,7 @@
-%global rc_tag m68k-amigaos-gcc-v16.2-rc27
+%global rc_tag m68k-amigaos-gcc-v16.2-rc28
 
 Name:           sfdc
-Version:        1.15^20261128git928c5b03
+Version:        1.15^20261207gitc209da19
 Release:        1%{?dist}
 Summary:        Open source replacement for Amiga sfd tool
 License:        GPL-2.0-or-later
@@ -41,6 +41,9 @@ rm -f %{buildroot}%{_bindir}/fd2pragma %{buildroot}%{_bindir}/fd2sfd
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1.15^20261207gitc209da19-1
+- Update to AmigaPorts/sfdc at tag m68k-amigaos-gcc-v16.2-rc28.
+
 * Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 1.15^20261128git928c5b03-1
 - Update to AmigaPorts/sfdc at tag m68k-amigaos-gcc-v16.2-rc27.
 

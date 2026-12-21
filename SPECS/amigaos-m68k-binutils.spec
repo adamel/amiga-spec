@@ -1,6 +1,6 @@
 %global binutils_ver 2.47
-%global binutils_snap 20261201git214c8f25
-%global rc_tag m68k-amigaos-gcc-v16.2-rc27
+%global binutils_snap 20261205gitaa875d54
+%global rc_tag m68k-amigaos-gcc-v16.2-rc28
 
 %global cross_target m68k-amigaos
 %global _lto_cflags %{nil}
@@ -82,6 +82,9 @@ rm -rf %{buildroot}%{_includedir} \
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.47^20261205gitaa875d54-1
+- Update to AmigaPorts binutils 2.47 at tag m68k-amigaos-gcc-v16.2-rc28.
+
 * Wed Dec 09 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.47^20261201git214c8f25-1
 - Upgrade to AmigaPorts binutils 2.47 at tag m68k-amigaos-gcc-v16.2-rc27.
 

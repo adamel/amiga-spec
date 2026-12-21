@@ -83,6 +83,7 @@ BINUTILS_SRPM := $(call srpm_for,SPECS/amigaos-m68k-binutils.spec)
 GCC_URL = https://github.com/AmigaPorts/gcc/archive/refs/tags/${RC_TAG}/gcc-${RC_TAG}.tar.gz
 GCC_SRC = SOURCES/gcc-${RC_TAG}.tar.gz
 GCC_SRPM := $(call srpm_for,SPECS/amigaos-m68k-gcc.spec)
+GCC_LIBS_SRPM := $(call srpm_for,SPECS/amigaos-m68k-gcc-libs.spec)
 NEWLIB_URL = https://github.com/AmigaPorts/newlib-cygwin/archive/refs/tags/${RC_TAG}/newlib-cygwin-${RC_TAG}.tar.gz
 NEWLIB_SRC = SOURCES/newlib-cygwin-${RC_TAG}.tar.gz
 NEWLIB_SRPM := $(call srpm_for,SPECS/amigaos-m68k-newlib.spec)
@@ -150,6 +151,7 @@ SRPMS = \
 	${NEWLIB_SRPM} \
 	${LIBNIX_SRPM} \
 	${LIBPTHREAD_SRPM} \
+	${GCC_LIBS_SRPM} \
 	${LIBDEBUG_SRPM} \
 	${CLIB2_SRPM} \
 	${IXEMUL_SRPM}
@@ -226,6 +228,9 @@ ${BINUTILS_SRPM}: SPECS/amigaos-m68k-binutils.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${GCC_SRPM}: SPECS/amigaos-m68k-gcc.spec verified.stamp
+	${RPMBUILD} -bs $<
+
+${GCC_LIBS_SRPM}: SPECS/amigaos-m68k-gcc-libs.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${NEWLIB_SRPM}: SPECS/amigaos-m68k-newlib.spec verified.stamp

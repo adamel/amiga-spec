@@ -57,6 +57,9 @@ IRA_SRPM := $(call srpm_for,SPECS/ira.spec)
 VASM_URL = https://github.com/AmigaPorts/vasm/archive/refs/tags/${RC_TAG}/vasm-${RC_TAG}.tar.gz
 VASM_SRC = SOURCES/vasm-${RC_TAG}.tar.gz
 VASM_SRPM := $(call srpm_for,SPECS/vasm.spec)
+VLINK_URL = https://github.com/AmigaPorts/vlink/archive/refs/tags/${RC_TAG}/vlink-${RC_TAG}.tar.gz
+VLINK_SRC = SOURCES/vlink-${RC_TAG}.tar.gz
+VLINK_SRPM := $(call srpm_for,SPECS/vlink.spec)
 AGCC_URL = https://github.com/AmigaPorts/m68k-amigaos-gcc/archive/refs/tags/${AGCC_TAG}/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
 AGCC_SRC = SOURCES/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
 NETINC_URL = https://github.com/AmigaPorts/amiga-netinclude/archive/refs/tags/${RC_TAG}/amiga-netinclude-${RC_TAG}.tar.gz
@@ -95,6 +98,7 @@ SOURCES = \
 	${LHA_SRC} \
 	${IRA_SRC} \
 	${VASM_SRC} \
+	${VLINK_SRC} \
 	${AGCC_SRC} \
 	${NETINC_SRC} \
 	${NDK_SRC} \
@@ -112,6 +116,7 @@ SRPMS = \
 	${LHA_SRPM} \
 	${IRA_SRPM} \
 	${VASM_SRPM} \
+	${VLINK_SRPM} \
 	${FD2PRAGMA_SRPM} \
 	${FD2SFD_SRPM} \
 	${NDK_SRPM} \
@@ -167,6 +172,9 @@ ${IRA_SRPM}: SPECS/ira.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${VASM_SRPM}: SPECS/vasm.spec verified.stamp
+	${RPMBUILD} -bs $<
+
+${VLINK_SRPM}: SPECS/vlink.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${FD2PRAGMA_SRPM}: SPECS/fd2pragma.spec verified.stamp
@@ -228,6 +236,9 @@ $(IRA_SRC):
 
 $(VASM_SRC):
 	wget $(VASM_URL) -O $@
+
+$(VLINK_SRC):
+	wget $(VLINK_URL) -O $@
 
 $(AGCC_SRC):
 	wget $(AGCC_URL) -O $@

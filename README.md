@@ -8,7 +8,8 @@ toolchain targeting Enterprise Linux 10 (`x86_64_v2` and `aarch64`), based on
 
 | Package | Description | Upstream |
 | --- | --- | --- |
-| `amigaos-m68k-binutils` | Cross-compiling GNU binutils for `m68k-amigaos` | [AmigaPorts/binutils-gdb](https://github.com/AmigaPorts/binutils-gdb) |
+| `amigaos-m68k-binutils` | Cross-compiling GNU binutils and `gprof` for `m68k-amigaos` | [AmigaPorts/binutils-gdb](https://github.com/AmigaPorts/binutils-gdb) |
+| `amigaos-m68k-gdb` | Cross-debugging GNU Debugger (`m68k-amigaos-gdb`) for remote debugging against `volamos` or `bgdbserver` | [AmigaPorts/binutils-gdb](https://github.com/AmigaPorts/binutils-gdb) |
 | `amigaos-m68k-gcc` | Cross-compiling GCC (C/C++) for `m68k-amigaos` | [AmigaPorts/gcc](https://github.com/AmigaPorts/gcc) |
 | `amigaos-m68k-gcc-libs` | Target GCC runtime libraries (`libatomic`, `libstdc++`, C++ headers) | [AmigaPorts/gcc](https://github.com/AmigaPorts/gcc) |
 | `amigaos-m68k-ndk` | AmigaOS 3.2 NDK headers, AmigaPorts patches, Roadshow netinclude, and NDK 1.3 headers | [Aminet NDK3.2](https://aminet.net/package/dev/misc/NDK3.2), [AmigaPorts/amiga-netinclude](https://github.com/AmigaPorts/amiga-netinclude) |
@@ -41,8 +42,8 @@ sudo curl -fsSL https://marcussundberg.com/rpms/marcussundberg.repo \
 sudo dnf install amigaos-m68k-gcc amigaos-m68k-newlib
 ```
 
-Optional alternative C runtimes and tools (`amigaos-m68k-libnix`,
-`amigaos-m68k-libnix4`, `amigaos-m68k-libpthread`, `amigaos-m68k-libdebug`, `amigaos-m68k-clib2`,
+Optional alternative C runtimes and tools (`amigaos-m68k-gdb`,
+`amigaos-m68k-libnix`, `amigaos-m68k-libnix4`, `amigaos-m68k-libpthread`, `amigaos-m68k-libdebug`, `amigaos-m68k-clib2`,
 `amigaos-m68k-ixemul`, `amigaos-m68k-vbcc`, `vbcc`, `vasm`, `vlink`, `ira`,
 `volamos`, `flexcat`, `sfdc`, `fd2pragma`, `fd2sfd`, `lha`) can be installed
 from the same repository.

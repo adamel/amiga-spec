@@ -80,6 +80,7 @@ NDK_SRPM := $(call srpm_for,SPECS/amigaos-m68k-ndk.spec)
 BINUTILS_URL = https://github.com/AmigaPorts/binutils-gdb/archive/refs/tags/${RC_TAG}/binutils-gdb-${RC_TAG}.tar.gz
 BINUTILS_SRC = SOURCES/binutils-gdb-${RC_TAG}.tar.gz
 BINUTILS_SRPM := $(call srpm_for,SPECS/amigaos-m68k-binutils.spec)
+GDB_SRPM := $(call srpm_for,SPECS/amigaos-m68k-gdb.spec)
 GCC_URL = https://github.com/AmigaPorts/gcc/archive/refs/tags/${RC_TAG}/gcc-${RC_TAG}.tar.gz
 GCC_SRC = SOURCES/gcc-${RC_TAG}.tar.gz
 GCC_SRPM := $(call srpm_for,SPECS/amigaos-m68k-gcc.spec)
@@ -148,6 +149,7 @@ SRPMS = \
 	${FD2SFD_SRPM} \
 	${NDK_SRPM} \
 	${BINUTILS_SRPM} \
+	${GDB_SRPM} \
 	${GCC_SRPM} \
 	${NEWLIB_SRPM} \
 	${LIBNIX_SRPM} \
@@ -227,6 +229,9 @@ ${NDK_SRPM}: SPECS/amigaos-m68k-ndk.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${BINUTILS_SRPM}: SPECS/amigaos-m68k-binutils.spec verified.stamp
+	${RPMBUILD} -bs $<
+
+${GDB_SRPM}: SPECS/amigaos-m68k-gdb.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${GCC_SRPM}: SPECS/amigaos-m68k-gcc.spec verified.stamp

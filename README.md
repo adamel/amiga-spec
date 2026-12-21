@@ -13,7 +13,8 @@ toolchain targeting Enterprise Linux 10 (`x86_64_v2` and `aarch64`), based on
 | `amigaos-m68k-gcc-libs` | Target GCC runtime libraries (`libatomic`, `libstdc++`, C++ headers) | [AmigaPorts/gcc](https://github.com/AmigaPorts/gcc) |
 | `amigaos-m68k-ndk` | AmigaOS 3.2 NDK headers, AmigaPorts patches, Roadshow netinclude, and NDK 1.3 headers | [Aminet NDK3.2](https://aminet.net/package/dev/misc/NDK3.2), [AmigaPorts/amiga-netinclude](https://github.com/AmigaPorts/amiga-netinclude) |
 | `amigaos-m68k-newlib` | Newlib C runtime (`-mcrt=newlib`, default CRT) | [AmigaPorts/newlib-cygwin](https://github.com/AmigaPorts/newlib-cygwin) |
-| `amigaos-m68k-libnix` | libnix 4 standalone C runtime (`-mcrt=nix20`, `-noixemul`, `-mcrt=nix13`), `libnix4.library`, and `mkstub` | [AmigaPorts/libnix](https://github.com/AmigaPorts/libnix) |
+| `amigaos-m68k-libnix` | libnix 4 standalone C runtime (`-mcrt=nix20`, `-noixemul`, `-mcrt=nix13`) and `mkstub` | [AmigaPorts/libnix](https://github.com/AmigaPorts/libnix) |
+| `amigaos-m68k-libnix4` | `libnix4.library` shared C runtime and link stubs (`-mcrt=library`) | [AmigaPorts/libnix](https://github.com/AmigaPorts/libnix) |
 | `amigaos-m68k-libpthread` | POSIX Threads (`libpthread.a`) for `m68k-amigaos` | [AmigaPorts/aros-stuff](https://github.com/AmigaPorts/aros-stuff) |
 | `amigaos-m68k-libdebug` | AmigaOS serial debug library (`libdebug.a`) | [AmigaPorts/libdebug](https://github.com/AmigaPorts/libdebug) |
 | `amigaos-m68k-clib2` | clib2 ISO C runtime (`-mcrt=clib2`) | [AmigaPorts/clib2](https://github.com/AmigaPorts/clib2) |
@@ -41,7 +42,7 @@ sudo dnf install amigaos-m68k-gcc amigaos-m68k-newlib
 ```
 
 Optional alternative C runtimes and tools (`amigaos-m68k-libnix`,
-`amigaos-m68k-libpthread`, `amigaos-m68k-libdebug`, `amigaos-m68k-clib2`,
+`amigaos-m68k-libnix4`, `amigaos-m68k-libpthread`, `amigaos-m68k-libdebug`, `amigaos-m68k-clib2`,
 `amigaos-m68k-ixemul`, `amigaos-m68k-vbcc`, `vbcc`, `vasm`, `vlink`, `ira`,
 `volamos`, `flexcat`, `sfdc`, `fd2pragma`, `fd2sfd`, `lha`) can be installed
 from the same repository.

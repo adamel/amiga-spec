@@ -278,6 +278,22 @@ jobs:
       publish_release: ${{ inputs.publish_release }}
       free_disk: true
 
+  amigaos-m68k-gdb:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amigaos-m68k-gdb
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+      free_disk: true
+
   # Stage 2: Packages depending on Stage 1
   amigaos-m68k-ndk:
     needs: [prepare, fd2sfd, lha, sfdc]

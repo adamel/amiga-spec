@@ -11,7 +11,7 @@
 
 Name:           amigaos-m68k-gcc-libs
 Version:        %{gcc_ver}^%{gcc_snap}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Target runtime libraries (libatomic, libstdc++) for AmigaOS m68k GCC
 License:        GPL-3.0-or-later WITH GCC-exception-3.1
 URL:            https://github.com/AmigaPorts/gcc
@@ -80,8 +80,8 @@ done
   CXX="%{cross_target}-g++ -fno-link-libatomic" \
   AR=%{cross_target}-ar \
   RANLIB=%{cross_target}-ranlib \
-  CFLAGS="-g -O2" \
-  CXXFLAGS="-g -O2" \
+  CFLAGS="-O2" \
+  CXXFLAGS="-Os" \
   "$SRCDIR/libstdc++-v3/configure" \
       --host=%{cross_target} \
       --with-cross-host=%{_build} \
@@ -138,5 +138,8 @@ rm -rf %{buildroot}%{_datadir}
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261211gitc17f0792-2
+- Mirror upstream CXXFLAGS_FOR_TARGET="-Os" for libstdc++-v3.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261211gitc17f0792-1
 - Initial RPM packaging of AmigaPorts GCC 16.2 target libraries (libatomic, libstdc++).

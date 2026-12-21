@@ -8,7 +8,7 @@
 
 Name:           amigaos-m68k-newlib
 Version:        4.6.0^20261211git97acc1a3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        AmigaOS m68k newlib C runtime library and headers
 License:        BSD-3-Clause AND MIT AND GPL-2.0-or-later
 URL:            https://github.com/AmigaPorts/newlib-cygwin
@@ -48,8 +48,8 @@ CXX="%{cross_target}-g++ -isystem $INCDIR" \
 AR="%{cross_target}-ar" \
 RANLIB="%{cross_target}-ranlib" \
 CC_FOR_BUILD="gcc" \
-CFLAGS="-Os -g" \
-CXXFLAGS="-Os -g -fno-exceptions -fno-rtti" \
+CFLAGS="-O2" \
+CXXFLAGS="-O2 -fno-exceptions -fno-rtti" \
 "$SRCDIR/newlib/configure" \
     --host=%{cross_target} \
     --prefix=%{_prefix} \
@@ -82,6 +82,9 @@ done
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 4.6.0^20261211git97acc1a3-2
+- Mirror upstream CFLAGS="-O2" so newlib's per-CPU -Os/-O2 tuning applies.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 4.6.0^20261211git97acc1a3-1
 - Update to AmigaPorts newlib-cygwin at tag m68k-amigaos-gcc-v16.2-rc28.
 

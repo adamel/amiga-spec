@@ -15,6 +15,11 @@ toolchain targeting Enterprise Linux 10 (`x86_64_v2` and `aarch64`), based on
 | `amigaos-m68k-libnix` | libnix 4 standalone C runtime (`-mcrt=nix20`, `-noixemul`, `-mcrt=nix13`) and `mkstub` | [AmigaPorts/libnix](https://github.com/AmigaPorts/libnix) |
 | `amigaos-m68k-clib2` | clib2 ISO C runtime (`-mcrt=clib2`) | [AmigaPorts/clib2](https://github.com/AmigaPorts/clib2) |
 | `amigaos-m68k-ixemul` | ixemul 80.2 SDK with AmigaPorts GCC header patches (`-mcrt=ixemul`) | [Aminet ixemul-80.2-m68k](https://aminet.net/package/dev/lib/ixemul-80.2-m68k) |
+| `vbcc` | Portable ISO C compiler (`vc`, `vbccm68k`, `vprof`) | [AmigaPorts/vbcc](https://github.com/AmigaPorts/vbcc) |
+| `amigaos-m68k-vbcc` | vbcc AmigaOS and Kickstart 1.3 target headers, libraries, and `/etc` `vc` configs | [Aminet vbcc_target_m68k-amiga](https://aminet.net/package/dev/c/vbcc_target_m68k-amiga), [vbcc_target_m68k-kick13](https://aminet.net/package/dev/c/vbcc_target_m68k-kick13) |
+| `vasm` | Portable MC680x0 assembler (`vasmm68k_mot`) and `vobjdump` | [AmigaPorts/vasm](https://github.com/AmigaPorts/vasm) |
+| `vlink` | Portable multi-format linker supporting Amiga hunk and vobj | [AmigaPorts/vlink](https://github.com/AmigaPorts/vlink) |
+| `ira` | MC680x0 interactive reassembler for AmigaOS and Atari binaries | [AmigaPorts/ira](https://github.com/AmigaPorts/ira) |
 | `sfdc` | SFD-to-header/stub generator | [AmigaPorts/sfdc](https://github.com/AmigaPorts/sfdc) |
 | `lha` | LHa archiver with LHa 2.x support | [AmigaPorts/lha](https://github.com/AmigaPorts/lha) |
 | `fd2pragma` | FD-to-pragma/inline header converter | [adtools/fd2pragma](https://github.com/adtools/fd2pragma) |
@@ -32,8 +37,9 @@ sudo dnf install amigaos-m68k-gcc amigaos-m68k-newlib
 ```
 
 Optional alternative C runtimes and tools (`amigaos-m68k-libnix`,
-`amigaos-m68k-clib2`, `amigaos-m68k-ixemul`, `flexcat`, `sfdc`, `fd2pragma`,
-`fd2sfd`, `lha`) can be installed from the same repository.
+`amigaos-m68k-clib2`, `amigaos-m68k-ixemul`, `amigaos-m68k-vbcc`, `vbcc`,
+`vasm`, `vlink`, `ira`, `flexcat`, `sfdc`, `fd2pragma`, `fd2sfd`, `lha`)
+can be installed from the same repository.
 
 ## Building Locally
 

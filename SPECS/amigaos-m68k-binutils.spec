@@ -7,7 +7,7 @@
 
 Name:           amigaos-m68k-binutils
 Version:        %{binutils_ver}^%{binutils_snap}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Cross-compiled binutils for AmigaOS m68k
 License:        GPL-3.0-or-later
 URL:            https://github.com/AmigaPorts/binutils-gdb
@@ -52,9 +52,25 @@ CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" ../configure \
     --disable-source-highlight
 %make_build MAKEINFO=true
 
+mkdir -p gprof
+(
+    cd gprof
+    CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" ../../gprof/configure \
+        --prefix=%{_prefix} \
+        --libdir=%{_libdir} \
+        --mandir=%{_mandir} \
+        --infodir=%{_infodir} \
+        --target=%{cross_target} \
+        --program-prefix=%{cross_target}- \
+        --disable-nls \
+        --disable-werror
+    %make_build MAKEINFO=true
+)
+
 
 %install
 make -C _build install DESTDIR=%{buildroot} MAKEINFO=true
+make -C _build/gprof install DESTDIR=%{buildroot} MAKEINFO=true
 
 # Remove host headers/libraries/docs that conflict with native binutils.
 rm -rf %{buildroot}%{_includedir} \
@@ -82,6 +98,9 @@ rm -rf %{buildroot}%{_includedir} \
 
 
 %changelog
+* Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.47^20261205gitaa875d54-2
+- Build and package m68k-amigaos-gprof.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 2.47^20261205gitaa875d54-1
 - Update to AmigaPorts binutils 2.47 at tag m68k-amigaos-gcc-v16.2-rc28.
 

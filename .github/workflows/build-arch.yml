@@ -262,6 +262,36 @@ jobs:
       enable_network: true
       free_disk: true
 
+  python3-machine68k:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: python3-machine68k
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
+  amitools:
+    needs: [prepare]
+    uses: ./.github/workflows/build-rpm.yml
+    with:
+      package: amitools
+      runner: ${{ inputs.runner }}
+      docker_platform: ${{ inputs.docker_platform }}
+      release_tag: ${{ inputs.release_tag }}
+      dist_tag: ${{ inputs.dist_tag }}
+      mock_root: ${{ inputs.mock_root }}
+      mock_cache_key: ${{ needs.prepare.outputs.mock_cache_key }}
+      force_rebuild: ${{ inputs.force_rebuild }}
+      force_packages: ${{ inputs.force_packages }}
+      publish_release: ${{ inputs.publish_release }}
+
   amigaos-m68k-binutils:
     needs: [prepare]
     uses: ./.github/workflows/build-rpm.yml

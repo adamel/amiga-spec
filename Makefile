@@ -41,9 +41,9 @@ FLEXCAT_GIT = 38ad07cf0d2bb789826a929f4e6f7d26556414ff
 FLEXCAT_URL = https://github.com/adtools/flexcat/archive/${FLEXCAT_GIT}/flexcat-${FLEXCAT_GIT}.tar.gz
 FLEXCAT_SRC = SOURCES/flexcat-${FLEXCAT_GIT}.tar.gz
 FLEXCAT_SRPM := $(call srpm_for,SPECS/flexcat.spec)
-AMITOOLS_GIT = fdc4d32d6cb418088771733cc82c379cd10ef4c4
-AMITOOLS_URL = https://github.com/cnvogelg/amitools/archive/${AMITOOLS_GIT}/amitools-${AMITOOLS_GIT}.tar.gz
-AMITOOLS_SRC = SOURCES/amitools-${AMITOOLS_GIT}.tar.gz
+AMITOOLS_VER = 0.11.0
+AMITOOLS_URL = https://github.com/cnvogelg/amitools/archive/refs/tags/v${AMITOOLS_VER}/amitools-${AMITOOLS_VER}.tar.gz
+AMITOOLS_SRC = SOURCES/amitools-${AMITOOLS_VER}.tar.gz
 AMITOOLS_SRPM := $(call srpm_for,SPECS/amitools.spec)
 MACHINE68K_VER = 0.5.3
 MACHINE68K_URL = https://github.com/cnvogelg/machine68k/archive/refs/tags/v${MACHINE68K_VER}/machine68k-${MACHINE68K_VER}.tar.gz
@@ -151,6 +151,7 @@ SRPMS = \
 	${VBCC_TARGET_SRPM} \
 	${VOLAMOS_SRPM} \
 	${MACHINE68K_SRPM} \
+	${AMITOOLS_SRPM} \
 	${FD2PRAGMA_SRPM} \
 	${FD2SFD_SRPM} \
 	${NDK_SRPM} \

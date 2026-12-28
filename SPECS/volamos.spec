@@ -1,5 +1,5 @@
 Name:           volamos
-Version:        0.25.0
+Version:        0.28.0
 Release:        1%{?dist}
 Summary:        Rust-native user-mode runtime for classic AmigaOS m68k CLI binaries
 License:        MIT OR Apache-2.0
@@ -40,5 +40,8 @@ install -p -D -m 0644 volamos.bash %{buildroot}%{_datadir}/bash-completion/compl
 
 
 %changelog
+* Mon Dec 28 2026 Marcus Sundberg <marcus@marcussundberg.com> - 0.28.0-1
+- Update to volamos 0.28.0.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 0.25.0-1
 - Initial RPM packaging of volamos 0.25.0.

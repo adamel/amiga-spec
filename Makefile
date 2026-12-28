@@ -45,6 +45,10 @@ AMITOOLS_GIT = fdc4d32d6cb418088771733cc82c379cd10ef4c4
 AMITOOLS_URL = https://github.com/cnvogelg/amitools/archive/${AMITOOLS_GIT}/amitools-${AMITOOLS_GIT}.tar.gz
 AMITOOLS_SRC = SOURCES/amitools-${AMITOOLS_GIT}.tar.gz
 AMITOOLS_SRPM := $(call srpm_for,SPECS/amitools.spec)
+MACHINE68K_VER = 0.5.3
+MACHINE68K_URL = https://github.com/cnvogelg/machine68k/archive/refs/tags/v${MACHINE68K_VER}/machine68k-${MACHINE68K_VER}.tar.gz
+MACHINE68K_SRC = SOURCES/machine68k-${MACHINE68K_VER}.tar.gz
+MACHINE68K_SRPM := $(call srpm_for,SPECS/python3-machine68k.spec)
 SFDC_URL = https://github.com/AmigaPorts/sfdc/archive/refs/tags/${RC_TAG}/sfdc-${RC_TAG}.tar.gz
 SFDC_SRC = SOURCES/sfdc-${RC_TAG}.tar.gz
 SFDC_SRPM := $(call srpm_for,SPECS/sfdc.spec)
@@ -110,6 +114,7 @@ CROSS_SRPM := $(call srpm_for,SPECS/amigaos-cross-toolchain.spec)
 
 SOURCES = \
 	${AMITOOLS_SRC} \
+	${MACHINE68K_SRC} \
 	${FD2PRAGMA_SRC} \
 	${FD2SFD_SRC} \
 	${FLEXCAT_SRC} \
@@ -145,6 +150,7 @@ SRPMS = \
 	${VBCC_SRPM} \
 	${VBCC_TARGET_SRPM} \
 	${VOLAMOS_SRPM} \
+	${MACHINE68K_SRPM} \
 	${FD2PRAGMA_SRPM} \
 	${FD2SFD_SRPM} \
 	${NDK_SRPM} \
@@ -193,6 +199,9 @@ ${FLEXCAT_SRPM}: SPECS/flexcat.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${AMITOOLS_SRPM}: SPECS/amitools.spec verified.stamp
+	${RPMBUILD} -bs $<
+
+${MACHINE68K_SRPM}: SPECS/python3-machine68k.spec verified.stamp
 	${RPMBUILD} -bs $<
 
 ${SFDC_SRPM}: SPECS/sfdc.spec verified.stamp
@@ -281,6 +290,9 @@ $(FLEXCAT_SRC):
 
 $(AMITOOLS_SRC):
 	wget $(AMITOOLS_URL) -O $@
+
+$(MACHINE68K_SRC):
+	wget $(MACHINE68K_URL) -O $@
 
 $(SFDC_SRC):
 	wget $(SFDC_URL) -O $@

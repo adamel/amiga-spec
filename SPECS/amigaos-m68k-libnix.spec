@@ -1,4 +1,4 @@
-%global rc_tag m68k-amigaos-gcc-v16.2-rc28
+%global rc_tag m68k-amigaos-gcc-v16.2-rc29
 %global cross_target m68k-amigaos
 %global sdk_root %{_prefix}/%{cross_target}
 
@@ -7,7 +7,7 @@
 %global __os_install_post %{nil}
 
 Name:           amigaos-m68k-libnix
-Version:        4^20261211git6bf33dda
+Version:        4^20261222git796f3c37
 Release:        1%{?dist}
 Summary:        AmigaOS m68k libnix 4 C runtime library and headers
 License:        GPL-2.0-or-later
@@ -15,16 +15,16 @@ URL:            https://github.com/AmigaPorts/libnix
 Source0:        https://github.com/AmigaPorts/libnix/archive/refs/tags/%{rc_tag}/libnix-%{rc_tag}.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
-BuildRequires:  amigaos-m68k-gcc >= 16.2.1b^20261211gitc17f0792
-BuildRequires:  amigaos-m68k-ndk >= 1:3.2-2
-BuildRequires:  amigaos-m68k-newlib >= 4.6.0^20261211git97acc1a3
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261220git0f83cca5
+BuildRequires:  amigaos-m68k-gcc >= 16.2.1b^20261224gitf4252cbc
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2-3
+BuildRequires:  amigaos-m68k-newlib >= 4.6.0^20261220git2fa03968
 BuildRequires:  make
 BuildRequires:  rsync
-BuildRequires:  sfdc >= 1.15^20261207gitc209da19
+BuildRequires:  sfdc >= 1.15^20261224git20f180e3
 
-Requires:       amigaos-m68k-ndk >= 1:3.2-2
-Requires:       amigaos-m68k-newlib >= 4.6.0^20261211git97acc1a3
+Requires:       amigaos-m68k-ndk >= 1:3.2-3
+Requires:       amigaos-m68k-newlib >= 4.6.0^20261220git2fa03968
 
 %description
 AmigaPorts libnix 4 standalone ANSI C runtime library for AmigaOS m68k
@@ -74,6 +74,9 @@ rsync -a --no-group sources/headers/ %{buildroot}%{sdk_root}/libnix/include/
 
 
 %changelog
+* Mon Dec 28 2026 Marcus Sundberg <marcus@marcussundberg.com> - 4^20261222git796f3c37-1
+- Update to AmigaPorts m68k-amigaos-gcc v16.2-rc29.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 4^20261211git6bf33dda-1
 - Update to AmigaPorts libnix 4 at tag m68k-amigaos-gcc-v16.2-rc28.
 

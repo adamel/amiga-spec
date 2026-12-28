@@ -1,4 +1,4 @@
-%global rc_tag m68k-amigaos-gcc-v16.2-rc28
+%global rc_tag m68k-amigaos-gcc-v16.2-rc29
 %global cross_target m68k-amigaos
 %global sdk_root %{_prefix}/%{cross_target}
 
@@ -7,22 +7,22 @@
 %global __os_install_post %{nil}
 
 Name:           amigaos-m68k-newlib
-Version:        4.6.0^20261211git97acc1a3
-Release:        2%{?dist}
+Version:        4.6.0^20261220git2fa03968
+Release:        1%{?dist}
 Summary:        AmigaOS m68k newlib C runtime library and headers
 License:        BSD-3-Clause AND MIT AND GPL-2.0-or-later
 URL:            https://github.com/AmigaPorts/newlib-cygwin
 Source0:        https://github.com/AmigaPorts/newlib-cygwin/archive/refs/tags/%{rc_tag}/newlib-cygwin-%{rc_tag}.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
-BuildRequires:  amigaos-m68k-gcc >= 16.2.1b^20261211gitc17f0792
-BuildRequires:  amigaos-m68k-ndk >= 1:3.2-2
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261220git0f83cca5
+BuildRequires:  amigaos-m68k-gcc >= 16.2.1b^20261224gitf4252cbc
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2-3
 BuildRequires:  gcc
 BuildRequires:  make
 BuildRequires:  rsync
 
-Requires:       amigaos-m68k-ndk >= 1:3.2-2
+Requires:       amigaos-m68k-ndk >= 1:3.2-3
 
 %description
 newlib C runtime library and headers for AmigaOS m68k (-mcrt=newlib, default
@@ -82,6 +82,9 @@ done
 
 
 %changelog
+* Mon Dec 28 2026 Marcus Sundberg <marcus@marcussundberg.com> - 4.6.0^20261220git2fa03968-1
+- Update to AmigaPorts m68k-amigaos-gcc v16.2-rc29.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 4.6.0^20261211git97acc1a3-2
 - Mirror upstream CFLAGS="-O2" so newlib's per-CPU -Os/-O2 tuning applies.
 

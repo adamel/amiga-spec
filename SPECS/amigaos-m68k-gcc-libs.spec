@@ -1,7 +1,7 @@
 %global gcc_ver 16.2.1b
-%global gcc_snap 20261211gitc17f0792
+%global gcc_snap 20261224gitf4252cbc
 %global gcc_major 16
-%global rc_tag m68k-amigaos-gcc-v16.2-rc28
+%global rc_tag m68k-amigaos-gcc-v16.2-rc29
 %global cross_target m68k-amigaos
 %global gcc_lib_root %{_prefix}/lib64/gcc/%{cross_target}/%{gcc_major}
 
@@ -11,19 +11,19 @@
 
 Name:           amigaos-m68k-gcc-libs
 Version:        %{gcc_ver}^%{gcc_snap}
-Release:        2%{?dist}
+Release:        1%{?dist}
 Summary:        Target runtime libraries (libatomic, libstdc++) for AmigaOS m68k GCC
 License:        GPL-3.0-or-later WITH GCC-exception-3.1
 URL:            https://github.com/AmigaPorts/gcc
 Source0:        https://github.com/AmigaPorts/gcc/archive/refs/tags/%{rc_tag}/gcc-%{rc_tag}.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261220git0f83cca5
 BuildRequires:  amigaos-m68k-gcc >= %{gcc_ver}^%{gcc_snap}
-BuildRequires:  amigaos-m68k-libnix >= 4^20261211git6bf33dda
+BuildRequires:  amigaos-m68k-libnix >= 4^20261222git796f3c37
 BuildRequires:  amigaos-m68k-libpthread >= 0^20261210git622d69af
-BuildRequires:  amigaos-m68k-ndk >= 1:3.2-2
-BuildRequires:  amigaos-m68k-newlib >= 4.6.0^20261211git97acc1a3
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2-3
+BuildRequires:  amigaos-m68k-newlib >= 4.6.0^20261220git2fa03968
 BuildRequires:  make
 
 Requires:       amigaos-m68k-gcc >= %{gcc_ver}^%{gcc_snap}
@@ -138,6 +138,9 @@ rm -rf %{buildroot}%{_datadir}
 
 
 %changelog
+* Mon Dec 28 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261224gitf4252cbc-1
+- Update to AmigaPorts m68k-amigaos-gcc v16.2-rc29.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261211gitc17f0792-2
 - Mirror upstream CXXFLAGS_FOR_TARGET="-Os" for libstdc++-v3.
 

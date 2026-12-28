@@ -6,8 +6,10 @@ RPMBUILD = rpmbuild --define="_topdir $$PWD"
 RPMSPEC = rpmspec --define="_topdir $(PWD)" -q --srpm
 srpm_for = SRPMS/$(shell $(RPMSPEC) $(1)).rpm
 
-AGCC_TAG = v16.2-rc28
+AGCC_TAG = v16.2-rc29
 RC_TAG = m68k-amigaos-gcc-$(AGCC_TAG)
+AGCC_VBCC_TAG = v16.2-rc28
+RC28_TAG = m68k-amigaos-gcc-$(AGCC_VBCC_TAG)
 
 AMINET_MIRRORS = \
 	https://aminet.net \
@@ -52,20 +54,20 @@ MACHINE68K_SRPM := $(call srpm_for,SPECS/python3-machine68k.spec)
 SFDC_URL = https://github.com/AmigaPorts/sfdc/archive/refs/tags/${RC_TAG}/sfdc-${RC_TAG}.tar.gz
 SFDC_SRC = SOURCES/sfdc-${RC_TAG}.tar.gz
 SFDC_SRPM := $(call srpm_for,SPECS/sfdc.spec)
-LHA_URL = https://github.com/AmigaPorts/lha/archive/refs/tags/${RC_TAG}/lha-${RC_TAG}.tar.gz
-LHA_SRC = SOURCES/lha-${RC_TAG}.tar.gz
+LHA_URL = https://github.com/AmigaPorts/lha/archive/refs/tags/${RC28_TAG}/lha-${RC28_TAG}.tar.gz
+LHA_SRC = SOURCES/lha-${RC28_TAG}.tar.gz
 LHA_SRPM := $(call srpm_for,SPECS/lha.spec)
-IRA_URL = https://github.com/AmigaPorts/ira/archive/refs/tags/${RC_TAG}/ira-${RC_TAG}.tar.gz
-IRA_SRC = SOURCES/ira-${RC_TAG}.tar.gz
+IRA_URL = https://github.com/AmigaPorts/ira/archive/refs/tags/${RC28_TAG}/ira-${RC28_TAG}.tar.gz
+IRA_SRC = SOURCES/ira-${RC28_TAG}.tar.gz
 IRA_SRPM := $(call srpm_for,SPECS/ira.spec)
-VASM_URL = https://github.com/AmigaPorts/vasm/archive/refs/tags/${RC_TAG}/vasm-${RC_TAG}.tar.gz
-VASM_SRC = SOURCES/vasm-${RC_TAG}.tar.gz
+VASM_URL = https://github.com/AmigaPorts/vasm/archive/refs/tags/${RC28_TAG}/vasm-${RC28_TAG}.tar.gz
+VASM_SRC = SOURCES/vasm-${RC28_TAG}.tar.gz
 VASM_SRPM := $(call srpm_for,SPECS/vasm.spec)
-VLINK_URL = https://github.com/AmigaPorts/vlink/archive/refs/tags/${RC_TAG}/vlink-${RC_TAG}.tar.gz
-VLINK_SRC = SOURCES/vlink-${RC_TAG}.tar.gz
+VLINK_URL = https://github.com/AmigaPorts/vlink/archive/refs/tags/${RC28_TAG}/vlink-${RC28_TAG}.tar.gz
+VLINK_SRC = SOURCES/vlink-${RC28_TAG}.tar.gz
 VLINK_SRPM := $(call srpm_for,SPECS/vlink.spec)
-VBCC_URL = https://github.com/AmigaPorts/vbcc/archive/refs/tags/${RC_TAG}/vbcc-${RC_TAG}.tar.gz
-VBCC_SRC = SOURCES/vbcc-${RC_TAG}.tar.gz
+VBCC_URL = https://github.com/AmigaPorts/vbcc/archive/refs/tags/${RC28_TAG}/vbcc-${RC28_TAG}.tar.gz
+VBCC_SRC = SOURCES/vbcc-${RC28_TAG}.tar.gz
 VBCC_SRPM := $(call srpm_for,SPECS/vbcc.spec)
 VBCC_AMIGA_SRC = SOURCES/vbcc_target_m68k-amiga.lha
 VBCC_KICK13_SRC = SOURCES/vbcc_target_m68k-kick13.lha
@@ -76,6 +78,8 @@ VOLAMOS_SRC = SOURCES/volamos-${VOLAMOS_VER}.tar.gz
 VOLAMOS_SRPM := $(call srpm_for,SPECS/volamos.spec)
 AGCC_URL = https://github.com/AmigaPorts/m68k-amigaos-gcc/archive/refs/tags/${AGCC_TAG}/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
 AGCC_SRC = SOURCES/m68k-amigaos-gcc-${AGCC_TAG}.tar.gz
+AGCC_VBCC_URL = https://github.com/AmigaPorts/m68k-amigaos-gcc/archive/refs/tags/${AGCC_VBCC_TAG}/m68k-amigaos-gcc-${AGCC_VBCC_TAG}.tar.gz
+AGCC_VBCC_SRC = SOURCES/m68k-amigaos-gcc-${AGCC_VBCC_TAG}.tar.gz
 NETINC_URL = https://github.com/AmigaPorts/amiga-netinclude/archive/refs/tags/${RC_TAG}/amiga-netinclude-${RC_TAG}.tar.gz
 NETINC_SRC = SOURCES/amiga-netinclude-${RC_TAG}.tar.gz
 NDK_URL = https://aminet.net/dev/misc/NDK3.2.lha
@@ -105,8 +109,8 @@ LIBDEBUG_SRPM := $(call srpm_for,SPECS/amigaos-m68k-libdebug.spec)
 CLIB2_URL = https://github.com/AmigaPorts/clib2/archive/refs/tags/${RC_TAG}/clib2-${RC_TAG}.tar.gz
 CLIB2_SRC = SOURCES/clib2-${RC_TAG}.tar.gz
 CLIB2_SRPM := $(call srpm_for,SPECS/amigaos-m68k-clib2.spec)
-IXEMUL_URL = https://aminet.net/dev/lib/ixemul-80.2-m68k.lha
-IXEMUL_SRC = SOURCES/ixemul-80.2-m68k.lha
+IXEMUL_URL = https://github.com/AmigaPorts/ixemul/archive/refs/tags/${RC_TAG}/ixemul-${RC_TAG}.tar.gz
+IXEMUL_SRC = SOURCES/ixemul-${RC_TAG}.tar.gz
 IXEMUL_SRPM := $(call srpm_for,SPECS/amigaos-m68k-ixemul.spec)
 CROSS_URL = https://github.com/cahirwpz/amigaos-cross-toolchain/archive/7366ec9c00288a66baed6ad1d29f8efc554ab507/amigaos-cross-toolchain-7366ec9c00288a66baed6ad1d29f8efc554ab507.tar.gz
 CROSS_SRC = SOURCES/amigaos-cross-toolchain-7366ec9c00288a66baed6ad1d29f8efc554ab507.tar.gz
@@ -128,6 +132,7 @@ SOURCES = \
 	${VBCC_KICK13_SRC} \
 	${VOLAMOS_SRC} \
 	${AGCC_SRC} \
+	${AGCC_VBCC_SRC} \
 	${NETINC_SRC} \
 	${NDK_SRC} \
 	${BINUTILS_SRC} \
@@ -325,6 +330,9 @@ $(VOLAMOS_SRC):
 $(AGCC_SRC):
 	wget $(AGCC_URL) -O $@
 
+$(AGCC_VBCC_SRC):
+	wget $(AGCC_VBCC_URL) -O $@
+
 $(NETINC_SRC):
 	wget $(NETINC_URL) -O $@
 
@@ -353,7 +361,7 @@ $(CLIB2_SRC):
 	wget $(CLIB2_URL) -O $@
 
 $(IXEMUL_SRC):
-	$(call fetch_aminet,dev/lib/ixemul-80.2-m68k.lha)
+	wget $(IXEMUL_URL) -O $@
 
 $(CROSS_SRC):
 	wget $(CROSS_URL) -O $@

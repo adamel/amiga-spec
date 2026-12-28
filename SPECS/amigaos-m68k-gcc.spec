@@ -1,7 +1,7 @@
 %global gcc_ver 16.2.1b
-%global gcc_snap 20261211gitc17f0792
+%global gcc_snap 20261224gitf4252cbc
 %global gcc_major 16
-%global rc_tag m68k-amigaos-gcc-v16.2-rc28
+%global rc_tag m68k-amigaos-gcc-v16.2-rc29
 %global cross_target m68k-amigaos
 %global _lto_cflags %{nil}
 
@@ -13,15 +13,15 @@
 
 Name:           amigaos-m68k-gcc
 Version:        %{gcc_ver}^%{gcc_snap}
-Release:        2%{?dist}
+Release:        1%{?dist}
 Summary:        Cross-compiler GCC for AmigaOS m68k
 License:        GPL-3.0-or-later
 URL:            https://github.com/AmigaPorts/gcc
 Source0:        https://github.com/AmigaPorts/gcc/archive/refs/tags/%{rc_tag}/gcc-%{rc_tag}.tar.gz
 Source1:        https://github.com/AmigaPorts/newlib-cygwin/archive/refs/tags/%{rc_tag}/newlib-cygwin-%{rc_tag}.tar.gz
 
-BuildRequires:  amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
-BuildRequires:  amigaos-m68k-ndk >= 1:3.2-2
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261220git0f83cca5
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2-3
 BuildRequires:  bison
 BuildRequires:  flex
 BuildRequires:  gcc
@@ -32,7 +32,7 @@ BuildRequires:  make
 BuildRequires:  mpfr-devel
 BuildRequires:  rsync
 
-Requires:       amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
+Requires:       amigaos-m68k-binutils >= 2.47^20261220git0f83cca5
 Recommends:     amigaos-m68k-gcc-libs >= %{gcc_ver}^%{gcc_snap}
 
 %description
@@ -104,6 +104,9 @@ rm -rf %{buildroot}%{_prefix}/%{cross_target}/sys-include \
 
 
 %changelog
+* Mon Dec 28 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261224gitf4252cbc-1
+- Update to AmigaPorts m68k-amigaos-gcc v16.2-rc29.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 16.2.1b^20261211gitc17f0792-2
 - Recommend amigaos-m68k-gcc-libs (libatomic, libstdc++).
 

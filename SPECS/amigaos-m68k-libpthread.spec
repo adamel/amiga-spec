@@ -1,4 +1,4 @@
-%global rc_tag m68k-amigaos-gcc-v16.2-rc28
+%global rc_tag m68k-amigaos-gcc-v16.2-rc29
 %global cross_target m68k-amigaos
 %global sdk_root %{_prefix}/%{cross_target}
 %global gitdate 20261210
@@ -10,22 +10,22 @@
 
 Name:           amigaos-m68k-libpthread
 Version:        0^%{gitdate}git%{gitshort}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        POSIX Threads library for AmigaOS m68k (libpthread.a)
 License:        Zlib
 URL:            https://github.com/AmigaPorts/aros-stuff
 Source0:        https://github.com/AmigaPorts/aros-stuff/archive/refs/tags/%{rc_tag}/aros-stuff-%{rc_tag}.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  amigaos-m68k-binutils >= 2.47^20261205gitaa875d54
-BuildRequires:  amigaos-m68k-gcc >= 16.2.1b^20261211gitc17f0792
-BuildRequires:  amigaos-m68k-libnix >= 4^20261211git6bf33dda
-BuildRequires:  amigaos-m68k-ndk >= 1:3.2-2
-BuildRequires:  amigaos-m68k-newlib >= 4.6.0^20261211git97acc1a3
+BuildRequires:  amigaos-m68k-binutils >= 2.47^20261220git0f83cca5
+BuildRequires:  amigaos-m68k-gcc >= 16.2.1b^20261224gitf4252cbc
+BuildRequires:  amigaos-m68k-libnix >= 4^20261222git796f3c37
+BuildRequires:  amigaos-m68k-ndk >= 1:3.2-3
+BuildRequires:  amigaos-m68k-newlib >= 4.6.0^20261220git2fa03968
 BuildRequires:  make
 BuildRequires:  rsync
 
-Requires:       amigaos-m68k-libnix >= 4^20261211git6bf33dda
+Requires:       amigaos-m68k-libnix >= 4^20261222git796f3c37
 
 %description
 POSIX Threads (pthreads) implementation for AmigaOS m68k built on native
@@ -59,5 +59,8 @@ make -C pthreads -f Makefile.m68k-amigaos install PREFIX=%{buildroot}%{_prefix}
 
 
 %changelog
+* Mon Dec 28 2026 Marcus Sundberg <marcus@marcussundberg.com> - 0^20261210git622d69af-2
+- Update to AmigaPorts m68k-amigaos-gcc v16.2-rc29.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 0^20261210git622d69af-1
 - Initial RPM packaging of AmigaPorts/aros-stuff pthreads at tag m68k-amigaos-gcc-v16.2-rc28.

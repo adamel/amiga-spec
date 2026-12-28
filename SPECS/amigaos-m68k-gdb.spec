@@ -1,6 +1,6 @@
 %global gdb_ver 18.0.50
-%global gdb_snap 20261205gitaa875d54
-%global rc_tag m68k-amigaos-gcc-v16.2-rc28
+%global gdb_snap 20261220git0f83cca5
+%global rc_tag m68k-amigaos-gcc-v16.2-rc29
 
 %global cross_target m68k-amigaos
 %global _lto_cflags %{nil}
@@ -85,5 +85,8 @@ rm -rf %{buildroot}%{_includedir} \
 
 
 %changelog
+* Mon Dec 28 2026 Marcus Sundberg <marcus@marcussundberg.com> - 18.0.50^20261220git0f83cca5-1
+- Update to AmigaPorts m68k-amigaos-gcc v16.2-rc29.
+
 * Mon Dec 21 2026 Marcus Sundberg <marcus@marcussundberg.com> - 18.0.50^20261205gitaa875d54-1
 - Initial RPM packaging of AmigaPorts GDB at tag m68k-amigaos-gcc-v16.2-rc28.

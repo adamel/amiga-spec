@@ -427,7 +427,10 @@ jobs:
           ls -la built-rpms/main/ built-rpms/debug/
 
       - name: Update rolling GitHub Release
-        if: inputs.publish_release && steps.rpmbuild.outcome == 'success'
+        if: >-
+          inputs.publish_release &&
+          steps.release-fallback.outputs.hit != 'true' &&
+          (steps.rpmbuild.outcome == 'success' || steps.cache.outputs.cache-hit == 'true')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PKG: ${{ inputs.package }}
